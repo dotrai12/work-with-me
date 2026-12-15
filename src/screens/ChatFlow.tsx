@@ -243,12 +243,6 @@ export function ChatFlow({
     }
     return [
       <BotLine>{H(`Heyyy, I'm ${PIP.name}! Let's build your "how to work with me" page so your team stops guessing.`)}</BotLine>,
-      <BotLine>
-        First I'll get to know you a bit. Then {LEVELS.length} friends of mine will each message you about one thing, like focus or feedback. About 60
-        quick taps, 8 to 12 minutes. Tap a reply or type your own, no wrong answers.
-      </BotLine>,
-      <BotLine>It all stays on your device unless you share it. Pinky promise.</BotLine>,
-      <BotLine note>Quick note: {ETHICS_NOTE} Curious about the science? Tap Research up top.</BotLine>,
       <BotLine>Ready? Type "let's go" below and hit Send.</BotLine>,
     ]
   }
