@@ -247,20 +247,17 @@ export function ChatFlow({
     ]
   }
 
-  /** A level's character says hello and what their level is about, before its first question. */
+  /** A level's character says hello, in one message, before its first question. Haven's includes the stress note. */
   const leadIn = (i: number): ReactNode[] => {
     if (!opensLevel(i)) return []
     const p = SEQ[i] as Extract<Pos, { kind: 'question' }>
-    const level = LEVEL_BY_ID[p.level]
     const c = CHARACTER_BY_ID[p.level]
-    const out = [
-      <BotLine who={c}>{c.hello(name)}</BotLine>,
+    return [
       <BotLine who={c}>
-        Level {level.number} of {LEVELS.length}: <strong>{level.funName}</strong>. {level.blurb} {p.total} quick ones.
+        {c.hello(name)}
+        {p.level === 'stress' && ` ${STRESS_NOTE}`}
       </BotLine>,
     ]
-    if (level.id === 'stress') out.push(<BotLine who={c} note>{STRESS_NOTE}</BotLine>)
-    return out
   }
 
   /** Who comes after the stretch of a chat that ends at step i. */
