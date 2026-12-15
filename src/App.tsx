@@ -82,7 +82,21 @@ export default function App() {
           const preview = hasProgress(state)
             ? `Welcome back${name ? `, ${name}` : ''}! Want to pick up where you left off?`
             : `Heyyy, I'm ${BOT}! Got 10 minutes? I want to hear how you like to work.`
-          return <MessagePing preview={preview} onOpen={() => setChatOpened(true)} />
+          return (
+            <MessagePing
+              preview={preview}
+              onOpen={() => setChatOpened(true)}
+              onStartOver={
+                hasProgress(state)
+                  ? () => {
+                      if (!window.confirm('Start over? This clears the answers saved on this device.')) return
+                      setState(emptyState())
+                      setChatOpened(true)
+                    }
+                  : undefined
+              }
+            />
+          )
         }
         return chat()
       case 'chat':

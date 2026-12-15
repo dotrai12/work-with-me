@@ -363,34 +363,6 @@ button.chat-winbtn:focus-visible {
   box-shadow: inset 0 0 0 1px var(--brand-200);
 }
 
-/* "— Level 3 of 11 · Deep Dive —": a centred marker as a new level starts. */
-.chat-divider {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 18px 0 12px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--brand-700);
-}
-.chat-divider::before,
-.chat-divider::after {
-  content: '';
-  flex: 1;
-  border-top: 1.5px dashed var(--brand-300);
-}
-.chat-divider > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--brand-100) 70%, white);
-  border: 1px solid var(--brand-200);
-}
-
 /* The badge a level earns as it ends. */
 .chat-badge {
   display: flex;
@@ -752,6 +724,149 @@ button.chat-winbtn:focus-visible {
   background: linear-gradient(180deg, color-mix(in srgb, var(--brand-50) 60%, white), color-mix(in srgb, var(--brand-100) 50%, white));
 }
 
+/* ---------- One character per level: their colours ---------- */
+/* A character's colour comes in as --who; Pip has none and keeps the theme's. */
+.chat-name-bot.has-who {
+  color: color-mix(in srgb, var(--who) 72%, black);
+}
+.chat-bubble-bot.has-who {
+  background: color-mix(in srgb, var(--who) 11%, white);
+  border-color: color-mix(in srgb, var(--who) 35%, white);
+}
+.chat-bubble-bot.has-who.chat-bubble-note {
+  background: #fff;
+  border-color: color-mix(in srgb, var(--who) 30%, #b9c1da);
+}
+
+/* ---------- The chat list ---------- */
+.chat-sidebar {
+  background: linear-gradient(180deg, #ffffff, color-mix(in srgb, var(--brand-50) 70%, white));
+}
+@media (min-width: 768px) {
+  .chat-sidebar {
+    border-right: 1px solid var(--brand-200);
+  }
+}
+.chat-contacts-head {
+  border-bottom: 1px solid var(--brand-200);
+  background: linear-gradient(180deg, #ffffff, color-mix(in srgb, var(--brand-100) 60%, white));
+}
+.chat-contact {
+  display: flex;
+  width: 100%;
+  min-height: 60px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  text-align: left;
+  transition: background-color 0.15s;
+}
+.chat-contact:hover {
+  background: color-mix(in srgb, var(--who, var(--brand-500)) 9%, white);
+}
+.chat-contact.is-open {
+  background: color-mix(in srgb, var(--who, var(--brand-500)) 14%, white);
+  border-color: color-mix(in srgb, var(--who, var(--brand-500)) 35%, white);
+}
+.chat-contact .ping-badge {
+  top: -4px;
+  right: -4px;
+}
+/* The buddy-list dot: green for the person you're talking to now, grey for the rest. */
+.chat-presence {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: #a3aac0;
+}
+.chat-presence.is-live {
+  background: #22c55e;
+}
+.chat-done-tag {
+  flex-shrink: 0;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  color: #166534;
+  background: #dcfce7;
+  border: 1px solid #86efac;
+}
+
+/* ---------- The open chat's name bar ---------- */
+.chat-thread-head {
+  border-bottom: 1px solid var(--brand-200);
+  background: linear-gradient(180deg, #ffffff, color-mix(in srgb, var(--who, var(--brand-500)) 10%, white));
+}
+.chat-back {
+  position: relative;
+  min-height: 44px;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px 0 2px;
+  border-radius: 8px;
+  color: var(--brand-700);
+}
+.chat-back:hover {
+  background: color-mix(in srgb, var(--brand-100) 70%, white);
+}
+.chat-back-count {
+  display: inline-flex;
+  min-width: 18px;
+  height: 18px;
+  margin-left: 4px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(180deg, var(--accent-500), var(--accent-700));
+}
+
+/* In a chat that isn't the live one: a note and buttons instead of the chat box. */
+.chat-readonly {
+  border-top: 1px solid var(--brand-200);
+  background: color-mix(in srgb, var(--brand-50) 60%, white);
+}
+
+/* ---------- "New message" alert from the next person ---------- */
+.chat-alert-wrap {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  z-index: 45;
+  width: min(360px, calc(100vw - 24px));
+  transform: translateX(-50%);
+}
+.chat-alert .chat-titlebar {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.38), transparent 55%),
+    linear-gradient(90deg, color-mix(in srgb, var(--who, var(--brand-600)) 80%, black), var(--who, var(--brand-600)) 60%, var(--accent-500));
+}
+.chat-alert {
+  animation:
+    alert-drop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    ping-nudge 3.2s ease-in-out 1.4s infinite;
+}
+@keyframes alert-drop {
+  0% {
+    transform: translateY(-60px) scale(0.9);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
 @media (forced-colors: active) {
   .y2k-icon {
     background: none;
@@ -829,6 +944,28 @@ button.chat-winbtn:focus-visible {
 .ping-window:focus-visible {
   outline: 3px solid var(--brand-500);
   outline-offset: 3px;
+}
+.ping-open {
+  border-radius: 12px 12px 0 0;
+}
+.ping-open:focus-visible {
+  outline: 3px solid var(--brand-500);
+  outline-offset: -3px;
+}
+/* "Start over" on the opening alert: a quiet second choice under "Tap to open". */
+.ping-start-over {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px 4px 6px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+}
+.ping-start-over:hover {
+  background: color-mix(in srgb, var(--brand-100) 70%, white);
 }
 .ping-badge {
   position: absolute;

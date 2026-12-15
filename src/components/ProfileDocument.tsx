@@ -3,6 +3,7 @@ import { forwardRef, type ReactNode } from 'react'
 import { ETHICS_NOTE } from '../config/levels'
 import type { CardId } from '../config/types'
 import type { CardModel, DimensionRow, ProfileModel } from '../lib/profile'
+import { tzLabel } from '../lib/timezone'
 import { Avatar, LevelIcon } from './ui'
 import { Y2KIcon } from './Y2KIcon'
 
@@ -187,7 +188,7 @@ export const ProfileDocument = forwardRef<HTMLDivElement, Props>(function Profil
         <dl className="grid flex-1 gap-x-4 gap-y-0.5 text-[12px] sm:ml-auto sm:max-w-[300px]">
           <div className="flex gap-1">
             <dt className="font-semibold text-slate-700">Time zone:</dt>
-            <dd>{a.timezone.replace(/_/g, ' ')}</dd>
+            <dd>{tzLabel(a.timezone)}</dd>
           </div>
           <div className="flex gap-1">
             <dt className="font-semibold text-slate-700">Working hours:</dt>

@@ -159,6 +159,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react'
+import type { CSSProperties } from 'react'
 
 /**
  * Every icon the questionnaire, avatars and screens use, by Lucide name.
@@ -343,11 +344,14 @@ export function Y2KIcon({
   name,
   size = 32,
   tone,
+  color,
   className = '',
 }: {
   name?: string
   size?: number
   tone?: Tone
+  /** A colour of its own (a hex value), instead of one of the theme tones. */
+  color?: string
   className?: string
 }) {
   if (!name) return null
@@ -361,8 +365,16 @@ export function Y2KIcon({
   }
   return (
     <span
-      className={`y2k-icon y2k-icon-${tone ?? toneFor(name)} ${className}`}
-      style={{ width: size, height: size }}
+      className={`y2k-icon ${color ? '' : `y2k-icon-${tone ?? toneFor(name)}`} ${className}`}
+      style={{
+        width: size,
+        height: size,
+        ...(color && {
+          '--tile-light': `color-mix(in srgb, ${color} 55%, white)`,
+          '--tile-dark': color,
+          '--tile-edge': `color-mix(in srgb, ${color} 75%, black)`,
+        }),
+      } as CSSProperties}
       aria-hidden="true"
     >
       <Icon size={Math.round(size * 0.58)} strokeWidth={2.25} />

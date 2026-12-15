@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react'
  * Browsers only allow audio after the person has tapped or typed, so sounds before that are skipped
  * (not queued up to play all at once later).
  */
-export type SoundName = 'receive' | 'send' | 'tap' | 'skip' | 'open' | 'levelUp'
+export type SoundName = 'receive' | 'send' | 'tap' | 'skip' | 'open' | 'levelUp' | 'notify'
 
 const KEY = 'wwm-sound'
 let ctx: AudioContext | null = null
@@ -85,6 +85,12 @@ const SOUNDS: Record<SoundName, Tone[]> = {
   skip: [{ freq: 700, to: 420, dur: 0.12, vol: 0.3 }],
   // The "buddy signed on" chime: a quick rising arpeggio.
   open: [523, 659, 784, 1047].map((freq, i) => ({ freq, type: 'triangle' as const, at: i * 0.07, dur: 0.26, vol: 0.3 })),
+  // A "knock-knock" for a new message from someone else: two quick low-high pops.
+  notify: [
+    { freq: 660, type: 'triangle', dur: 0.09, vol: 0.4 },
+    { freq: 1320, type: 'sine', at: 0.13, dur: 0.18, vol: 0.38 },
+    { freq: 1760, type: 'triangle', at: 0.13, dur: 0.1, vol: 0.06 },
+  ],
   // A little fanfare for clearing a level.
   levelUp: [
     ...[523, 659, 784, 1047, 1319].map((freq, i) => ({ freq, type: 'triangle' as const, at: i * 0.075, dur: 0.22, vol: 0.28 })),
