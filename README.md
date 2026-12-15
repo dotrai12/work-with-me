@@ -4,6 +4,8 @@ A single-page web app where someone answers 62 short questions across 11 game-st
 
 Built with Vite, React, TypeScript and Tailwind. It deploys as a static site to Vercel, Netlify or any static host.
 
+**Live app:** https://dotrai12.github.io/work-with-me/. Every push to `main` runs the tests, builds the site and publishes it to GitHub Pages (`.github/workflows/deploy-pages.yml`). One-time setup: repository **Settings → Pages → Source: GitHub Actions**.
+
 ## Run it
 
 ```bash
