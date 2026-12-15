@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AVATAR_ICONS } from '../config/avatars'
 import { ETHICS_NOTE } from '../config/levels'
 import type { About } from '../config/types'
@@ -86,7 +86,15 @@ export function WelcomeChat({
   const advanceTimer = useRef<number | undefined>(undefined)
   const current = STEPS[step]
   // The welcome is a few messages in a row; every other step is one question.
-  const { shown, typing } = useReveal(step, current === 'welcome' ? (returning ? 2 : 4) : 1)
+  const { shown, typing } = useReveal(step, current === 'welcome' ? (returning ? 2 : 5) : 1)
+  /** A first visit starts when the person types a reply (any words will do) instead of tapping a button. */
+  const typeToStart = current === 'welcome' && !returning
+  const typeable = isTextStep(current) || typeToStart
+  const inputRef = useRef<HTMLInputElement>(null)
+  // Once Pip asks them to type, put the cursor in the box (mouse and trackpad only, so phones don't pop the keyboard).
+  useEffect(() => {
+    if (typeToStart && !typing && window.matchMedia?.('(pointer: fine)').matches) inputRef.current?.focus()
+  }, [typeToStart, typing])
 
   useLayoutEffect(() => {
     const log = logRef.current
@@ -114,6 +122,13 @@ export function WelcomeChat({
   const set = <K extends keyof About>(k: K, v: About[K]) => onChange({ ...about, [k]: v })
 
   const send = () => {
+    if (typeToStart) {
+      onStartFresh()
+      setWelcomeReply(draft.trim())
+      goTo(1)
+      setDraft('')
+      return
+    }
     if (isTextStep(current)) set(current, draft.trim())
     next()
   }
@@ -121,7 +136,7 @@ export function WelcomeChat({
     if (isTextStep(current)) set(current, '')
     next('skip')
   }
-  const canSend = (isTextStep(current) && draft.trim().length > 0) || current === 'timezone' || current === 'hours'
+  const canSend = (typeable && draft.trim().length > 0) || current === 'timezone' || current === 'hours'
   const canSkip = current !== 'welcome' && current !== 'ready'
   const me = about.name.trim() || 'Me'
 
@@ -198,6 +213,7 @@ export function WelcomeChat({
       <BotLine note>
         Quick note: {ETHICS_NOTE} Curious about the science? Tap Research up top.
       </BotLine>,
+      <BotLine>Ready? Type "let's go" below and hit Send.</BotLine>,
     ]
   }
 
@@ -228,19 +244,7 @@ export function WelcomeChat({
                 </ReplyButton>
               </>
             ) : (
-              <ReplyButton
-                role="button"
-                icon="Rocket"
-                selected={false}
-                onSelect={() => {
-                  onStartFresh()
-                  setWelcomeReply("Let's go!")
-                  goTo(1, 'open')
-                  setDraft('')
-                }}
-              >
-                Let's go!
-              </ReplyButton>
+              <p className="chat-hint">Type in the box below</p>
             )}
           </div>
         )
@@ -390,14 +394,17 @@ export function WelcomeChat({
                 type="text"
                 maxLength={60}
                 autoComplete={current === 'name' ? 'name' : 'off'}
-                disabled={!isTextStep(current)}
-                value={isTextStep(current) ? draft : ''}
+                ref={inputRef}
+                disabled={!typeable}
+                value={typeable ? draft : ''}
                 placeholder={
-                  isTextStep(current)
-                    ? PLACEHOLDERS[current]
-                    : current === 'timezone' || current === 'hours'
-                      ? 'Press Send when it looks right'
-                      : 'Tap a reply above'
+                  typeToStart
+                    ? 'Type "let\'s go"'
+                    : isTextStep(current)
+                      ? PLACEHOLDERS[current]
+                      : current === 'timezone' || current === 'hours'
+                        ? 'Press Send when it looks right'
+                        : 'Tap a reply above'
                 }
                 onChange={(e) => setDraft(e.target.value)}
                 className="chat-input h-full w-full px-3 py-2 disabled:bg-slate-50"
