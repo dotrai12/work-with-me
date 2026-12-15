@@ -42,6 +42,8 @@ export interface Option {
   weights?: Weights
   /** Choosing this option opens the "Write my own" box (e.g. "Something else"). */
   opensText?: boolean
+  /** Smaller text under the label, e.g. a time range. Not shown on the profile. */
+  hint?: string
 }
 
 export interface TagDef {
@@ -145,13 +147,49 @@ export interface Avatar {
   value: string
 }
 
+/** One stretch of work, in hours from midnight. An end at or before the start runs past midnight. */
+export type Block = [number, number]
+
+/** Days are 0 (Mon) to 6 (Sun). */
+export interface WorkDays {
+  days: number[]
+  /** "My days change week to week": `note` then says how. */
+  varies: boolean
+  /** Free text, up to 140 characters: how the days change, or a note in their own words. */
+  note: string
+}
+
+export type HoursPattern = 'one' | 'split' | 'varies'
+export type OutsideHours = 'anytime' | 'urgent' | 'wait'
+
+/** Blocks that apply on some of the work days, when the hours aren't the same every day. */
+export interface DayGroup {
+  days: number[]
+  blocks: Block[]
+}
+
+export interface WorkHours {
+  /** null until "How does your workday usually look?" is answered. */
+  pattern: HoursPattern | null
+  /** One block, or up to 3 for split shifts. Used when `byDay` is null. */
+  blocks: Block[]
+  /** Split shifts that differ by day: one entry per group of days. */
+  byDay: DayGroup[] | null
+  /** For "It varies", how it varies; otherwise an optional note in their own words. */
+  note: string
+  /** "When is it OK to message you outside these hours?" (split shifts and varying hours only). */
+  outside: OutsideHours | null
+  outsideNote: string
+}
+
 export interface About {
   name: string
   role: string
   team: string
   pronouns: string
   timezone: string
-  workHours: [number, number]
+  workDays: WorkDays
+  workHours: WorkHours
   avatar: Avatar
 }
 

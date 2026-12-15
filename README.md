@@ -26,6 +26,7 @@ npm run check-links  # check every reference link resolves (needs internet)
 | Reference list | `src/config/references.ts` |
 | Trait scoring, bands, top tips, one-line work style | `src/lib/scoring.ts` |
 | Tags (chips such as "Reply time") | `src/lib/tags.ts` |
+| Work days and working hours from "About you" (options, block checks, profile wording) | `src/lib/schedule.ts` |
 | XP and badges (kept separate from scoring) | `src/lib/xp.ts` |
 | Profile model used by the page and the text exports | `src/lib/profile.ts` |
 | Local storage, share-link encoding | `src/lib/state.ts` |
@@ -34,6 +35,10 @@ npm run check-links  # check every reference link resolves (needs internet)
 | Theme colours, print stylesheet, compact one-page layout | `src/index.css` |
 
 To change wording or weights, edit the config files; components read them generically.
+
+## Work days and working hours
+
+"About you" asks which days someone works (Mon–Fri picked to start, or "My days change week to week" with a note), then how their workday looks: one block (start, then finish), split shifts (up to three blocks, the same every working day or set per group of days such as Mon–Thu and Sat), or hours that vary (in their own words). Split shifts and varying hours are followed by "When is it OK to message you outside these hours?". Blocks may run past midnight; overlapping blocks and blocks that finish when they start are refused. None of this is scored. The profile header shows "Works Mon, Tue, Thu, Fri, Sat" (with a tag such as "4-day week" under five days), the hours with the time-zone abbreviation, e.g. "9 AM – 1 PM, 6 PM – 9 PM (IST)", and "Outside my hours".
 
 ## How scoring works
 

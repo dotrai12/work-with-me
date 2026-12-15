@@ -9,7 +9,10 @@ const FOOTER = 'Preferences, not a test. They change over time, so ask me.'
 function headerLines(p: ProfileModel) {
   const a = p.about
   const who = [a.role, a.team].filter(Boolean).join(', ')
-  const lines = [who, a.pronouns ? `Pronouns: ${a.pronouns}` : '', `Time zone: ${tzLabel(a.timezone)}`, `Working hours: ${p.workHours}`]
+  const lines = [who, a.pronouns ? `Pronouns: ${a.pronouns}` : '', `Time zone: ${tzLabel(a.timezone)}`]
+  if (p.workDays) lines.push(`${p.workDays}${p.shortWeek ? ` (${p.shortWeek})` : ''}`)
+  if (p.workHours) lines.push(`Working hours: ${p.workHours}${p.hoursNote ? `, in my words: "${p.hoursNote}"` : ''}`)
+  if (p.outsideHours) lines.push(`Outside my hours: ${p.outsideHours}`)
   if (p.focusHours) lines.push(`Focus hours: ${p.focusHours}`)
   if (p.reachHours) lines.push(`Best hours to reach me: ${p.reachHours}`)
   return lines.filter(Boolean)

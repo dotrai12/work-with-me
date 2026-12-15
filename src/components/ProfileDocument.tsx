@@ -205,10 +205,30 @@ export const ProfileDocument = forwardRef<HTMLDivElement, Props>(function Profil
             <dt className="font-semibold text-slate-700">Time zone:</dt>
             <dd>{tzLabel(a.timezone)}</dd>
           </div>
-          <div className="flex gap-1">
-            <dt className="font-semibold text-slate-700">Working hours:</dt>
-            <dd>{model.workHours}</dd>
-          </div>
+          {model.workDays && (
+            <div className="flex flex-wrap items-center gap-1">
+              <dt className="sr-only">Work days:</dt>
+              <dd>{model.workDays}</dd>
+              {model.shortWeek && (
+                <dd className="chip rpt-chip inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold text-slate-800">{model.shortWeek}</dd>
+              )}
+            </div>
+          )}
+          {model.workHours && (
+            <div className="flex gap-1">
+              <dt className="shrink-0 font-semibold text-slate-700">Working hours:</dt>
+              <dd>
+                {model.workHours}
+                {model.hoursNote && <span className="block italic text-slate-700">"{model.hoursNote}"</span>}
+              </dd>
+            </div>
+          )}
+          {model.outsideHours && (
+            <div className="flex gap-1">
+              <dt className="shrink-0 font-semibold text-slate-700">Outside my hours:</dt>
+              <dd>{model.outsideHours}</dd>
+            </div>
+          )}
           {model.focusHours && (
             <div className="flex gap-1">
               <dt className="font-semibold text-slate-700">Focus hours:</dt>

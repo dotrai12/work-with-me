@@ -2,8 +2,9 @@ import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from
 import { ALLOWED_AVATAR_ICONS, LEGACY_EMOJI_AVATARS } from '../config/avatars'
 import { LEVELS } from '../config/levels'
 import { QUESTION_BY_ID } from '../config/questions'
-import type { AppState, Answers, LevelId, ThemeId } from '../config/types'
+import type { AppState, Answers, Block, DayGroup, LevelId, OutsideHours, ThemeId, WorkDays, WorkHours } from '../config/types'
 import { DEFAULT_HIDDEN } from './profile'
+import { ABOUT_NOTE_MAX, MAX_BLOCKS, defaultWorkDays, defaultWorkHours } from './schedule'
 
 export const STORAGE_KEY = 'work-with-me:v1'
 
@@ -24,7 +25,8 @@ export function emptyState(): AppState {
       team: '',
       pronouns: '',
       timezone: defaultTimezone(),
-      workHours: [9, 17.5],
+      workDays: defaultWorkDays(),
+      workHours: defaultWorkHours(),
       avatar: { kind: 'initials', value: '' },
     },
     answers: {},
@@ -46,6 +48,47 @@ function sanitizeAvatar(raw: { kind?: unknown; value?: unknown } | undefined, fa
   return icon && ALLOWED_AVATAR_ICONS.has(icon) ? { kind: 'icon', value: icon } : fallback
 }
 
+const isHour = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 24
+const cleanDays = (d: unknown): number[] =>
+  Array.isArray(d) ? [...new Set(d.filter((x): x is number => Number.isInteger(x) && x >= 0 && x <= 6))].sort((a, b) => a - b) : []
+const cleanBlocks = (b: unknown): Block[] =>
+  Array.isArray(b) ? b.filter((x): x is Block => Array.isArray(x) && x.length === 2 && isHour(x[0]) && isHour(x[1])).slice(0, MAX_BLOCKS) : []
+const note = (t: unknown) => (typeof t === 'string' ? t.slice(0, ABOUT_NOTE_MAX) : '')
+
+function sanitizeWorkDays(raw: unknown): WorkDays {
+  if (!raw || typeof raw !== 'object') return defaultWorkDays()
+  const r = raw as Partial<WorkDays>
+  return { days: cleanDays(r.days), varies: !!r.varies, note: note(r.note) }
+}
+
+/** Working hours. Saves from before split shifts kept one [start, end] pair: that becomes one block. */
+function sanitizeWorkHours(raw: unknown): WorkHours {
+  const base = defaultWorkHours()
+  if (Array.isArray(raw)) {
+    const [b] = cleanBlocks([raw])
+    return b ? { ...base, pattern: 'one', blocks: [b] } : base
+  }
+  if (!raw || typeof raw !== 'object') return base
+  const r = raw as Partial<WorkHours>
+  const pattern = r.pattern === 'one' || r.pattern === 'split' || r.pattern === 'varies' ? r.pattern : null
+  const blocks = cleanBlocks(r.blocks)
+  const byDay = Array.isArray(r.byDay)
+    ? r.byDay
+        .map((g: Partial<DayGroup>) => ({ days: cleanDays(g?.days), blocks: cleanBlocks(g?.blocks) }))
+        .filter((g) => g.days.length && g.blocks.length)
+        .slice(0, 7)
+    : []
+  const outside = (['anytime', 'urgent', 'wait'] as OutsideHours[]).includes(r.outside as OutsideHours) ? (r.outside as OutsideHours) : null
+  return {
+    pattern,
+    blocks: pattern === 'one' ? (blocks.length ? blocks.slice(0, 1) : base.blocks) : blocks.length ? blocks : base.blocks,
+    byDay: pattern === 'split' && byDay.length ? byDay : null,
+    note: note(r.note),
+    outside,
+    outsideNote: note(r.outsideNote),
+  }
+}
+
 /** Accept only known shapes, so a hand-edited link or old storage can't break the app. */
 export function sanitize(input: unknown): AppState | null {
   if (!input || typeof input !== 'object') return null
@@ -56,8 +99,8 @@ export function sanitize(input: unknown): AppState | null {
     about[k] = typeof about[k] === 'string' ? about[k].slice(0, 120) : ''
   }
   if (!about.timezone) about.timezone = base.about.timezone
-  if (!Array.isArray(about.workHours) || about.workHours.length !== 2 || about.workHours.some((n) => typeof n !== 'number'))
-    about.workHours = base.about.workHours
+  about.workDays = raw.about && 'workDays' in raw.about ? sanitizeWorkDays(about.workDays) : base.about.workDays
+  about.workHours = sanitizeWorkHours(about.workHours)
   about.avatar = sanitizeAvatar(about.avatar as { kind?: unknown; value?: unknown } | undefined, base.about.avatar)
 
   const answers: Answers = {}

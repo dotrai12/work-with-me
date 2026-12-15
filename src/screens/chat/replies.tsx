@@ -78,6 +78,7 @@ function ReplyList({ q, answer, onChange, pair }: { q: SingleQuestion | ThisOrTh
           onSelect={() => onChange({ choice: i }, opt.opensText ? { openText: true } : { advance: true })}
         >
           {opt.label}
+          {opt.hint && <span className="chat-reply-hint">{opt.hint}</span>}
         </ReplyButton>
       ))}
     </div>

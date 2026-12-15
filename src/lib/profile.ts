@@ -8,7 +8,7 @@ import type { About, AppState, CardId, DimensionCode, LevelId } from '../config/
 import { writeOwnText } from './answers'
 import { questionDimensions, scoreDimensions, topTips, workStyleLine, type Band, type Tip } from './scoring'
 import { computeTags, type TagItem, type TagValue } from './tags'
-import { formatRange, reachRanges } from './time'
+import { formatBlock, hoursLine, hoursNote, outsideLine, reachBlocks, shortWeekTag, workDaysLine } from './schedule'
 
 export interface DimensionRow {
   code: DimensionCode
@@ -47,7 +47,16 @@ export interface FunCorner {
 
 export interface ProfileModel {
   about: About
-  workHours: string
+  /** "Works Mon, Tue, Thu, Fri, Sat". */
+  workDays?: string
+  /** "4-day week", when fewer than five days are picked. */
+  shortWeek?: string
+  /** "9 AM – 1 PM, 6 PM – 9 PM (IST)". */
+  workHours?: string
+  /** Their own words on their hours. */
+  hoursNote?: string
+  /** "Outside my hours": when it's OK to message them. */
+  outsideHours?: string
   focusHours?: string
   reachHours?: string
   workStyle: string | null
@@ -78,7 +87,7 @@ export function buildProfile(state: AppState, opts: { includeHidden?: boolean } 
   const firstValue = (key: string) => visibleTag(key)?.items[0]?.label
 
   const focus = tags.focusHours && !hidden.has('energy') ? (answers['Q3.5']?.choice as [number, number]) : null
-  const reach = reachRanges(about.workHours, focus)
+  const reach = reachBlocks(about.workHours, focus)
 
   const tips = topTips(
     results,
@@ -171,9 +180,13 @@ export function buildProfile(state: AppState, opts: { includeHidden?: boolean } 
 
   return {
     about,
-    workHours: formatRange(about.workHours),
-    focusHours: focus ? formatRange(focus) : undefined,
-    reachHours: reach.length ? reach.map(formatRange).join(', ') : undefined,
+    workDays: workDaysLine(about.workDays) ?? undefined,
+    shortWeek: shortWeekTag(about.workDays) ?? undefined,
+    workHours: hoursLine(about) ?? undefined,
+    hoursNote: hoursNote(about.workHours) ?? undefined,
+    outsideHours: outsideLine(about.workHours) ?? undefined,
+    focusHours: focus ? formatBlock(focus) : undefined,
+    reachHours: reach.length ? reach.map(formatBlock).join(', ') : undefined,
     workStyle: workStyleLine(results, hidden),
     tips,
     cards,

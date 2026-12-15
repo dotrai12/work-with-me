@@ -4,26 +4,42 @@ import { AVATAR_ICONS } from '../config/avatars'
 import { CHARACTERS, CHARACTER_BY_ID, PIP, type CharacterId } from '../config/characters'
 import { ETHICS_NOTE, LEVELS, LEVEL_BY_ID, STRESS_NOTE } from '../config/levels'
 import { QUESTIONS, WRITE_OWN_MAX } from '../config/questions'
-import type { About, Answer, AppState, LevelId } from '../config/types'
+import type { About, Answer, AppState, Block, HoursPattern, LevelId, WorkHours } from '../config/types'
 import { BotLine, ChatShell, MeLine, ReplyButton, ToolButton, TypingLine, useReveal } from '../components/chat'
+import { SplitHoursInput, WorkDaysInput } from '../components/hoursInput'
 import { ContactList, NewMessageAlert, ThreadHeader, type ContactRow } from '../components/messenger'
 import { ProgressBar, prefersReducedMotion } from '../components/ui'
 import { Y2KIcon } from '../components/Y2KIcon'
 import { describeAnswer, hasChoice, isAnswered } from '../lib/answers'
 import { playSound, type SoundName } from '../lib/sounds'
+import {
+  ABOUT_NOTE_MAX,
+  OUTSIDE_OPTIONS,
+  PATTERN_OPTIONS,
+  blockProblem,
+  dayList,
+  groupsProblem,
+  hoursText,
+  shortHour,
+  sortBlocks,
+} from '../lib/schedule'
 import { formatHour, parseTime } from '../lib/time'
 import { orList, readTimezone, timezones, tzCity, tzLabel } from '../lib/timezone'
 import { BadgeCard, QuestionReplies, QuestionText, type Change } from './chat/replies'
 import {
   ABOUT_STEPS,
   SEQ,
-  endsStretch,
+  aboutStepApplies,
+  endsStretchFor,
   firstOfLevel,
   firstOfThread,
   isHours,
   isTextField,
   opensLevel,
   rangeHalf,
+  stepAfter,
+  stepApplies,
+  stepBefore,
   threadOf,
   type Pos,
   type TextField,
@@ -36,7 +52,22 @@ const PLACEHOLDERS: Record<TextField, string> = {
   pronouns: 'Or type your own, e.g. she/they',
 }
 const PRONOUNS = ['she/her', 'he/him', 'they/them', 'Prefer not to say']
+const NOTE_PLACEHOLDERS: Record<string, (a: About) => string> = {
+  workDays: (a) => (a.workDays.varies ? 'How do your days change? e.g. 4 days, set each month' : 'Or write your own (optional)…'),
+  hoursPattern: () => 'Or describe it in your own words…',
+  hoursSplit: () => 'Anything to add? In your own words (optional)…',
+  hoursVaries: () => "e.g. Rotating shifts, I'll share my week each Monday",
+  outside: () => 'Pick a reply above, or type it in your own words…',
+}
 const TZ_YES = "Yes, that's right"
+/** "About you" steps where the chat box holds free text that is saved as it's typed. */
+type NoteStep = 'workDays' | 'hoursPattern' | 'hoursSplit' | 'hoursVaries' | 'outside'
+const NOTE_STEPS: string[] = ['workDays', 'hoursPattern', 'hoursSplit', 'hoursVaries', 'outside']
+const isNoteStep = (s: string): s is NoteStep => NOTE_STEPS.includes(s)
+/** The reply as a person would say it: "One block", not "One block (e.g. 9 AM to 5 PM)". */
+const shortLabel = (label: string) => label.replace(/\s*\(.*\)$/, '')
+/** With a note typed as well, the reply ends with it in quotes. */
+const withNote = (text: string, note: string) => [text, note.trim() && `"${note.trim()}"`].filter(Boolean).join(' · ')
 
 const firstName = (about: About) => about.name.trim().split(/\s+/)[0] ?? ''
 
@@ -137,6 +168,8 @@ export function ChatFlow({
   const me = about.name.trim() || 'Me'
   const name = firstName(about)
   const allDone = LEVELS.every((l) => state.completedLevels.includes(l.id))
+  const hours = about.workHours
+  const endsStretch = (i: number) => endsStretchFor(i, about)
   const completed = (id: CharacterId) => id !== 'pip' && state.completedLevels.includes(id)
 
   useEffect(
@@ -181,10 +214,20 @@ export function ChatFlow({
             return 'What pronouns do you use?'
           case 'timezone':
             return `Your time zone looks like ${tzLabel(detectedTz)}. Is that right? Type "yes", or tell me your city.`
+          case 'workDays':
+            return 'Which days do you usually work?'
+          case 'hoursPattern':
+            return 'How does your workday usually look?'
           case 'hoursStart':
             return 'What time do you usually start work? Add AM or PM, e.g. 9 AM'
           case 'hoursEnd':
-            return 'Last one: when do you usually finish? e.g. 5:30 PM'
+            return 'And when do you usually finish? e.g. 5:30 PM'
+          case 'hoursSplit':
+            return 'Split shifts, got it. When does your first block start and finish? Add more blocks if you have them.'
+          case 'hoursVaries':
+            return `No problem. How does it usually work? e.g. "Rotating shifts, I'll share my week each Monday"`
+          case 'outside':
+            return 'Last one: when is it OK to message you outside these hours?'
         }
         return ''
       case 'question':
@@ -205,10 +248,29 @@ export function ChatFlow({
         }
         case 'timezone':
           return { text: tzLabel(about.timezone), muted: false }
+        case 'workDays': {
+          const wd = about.workDays
+          const days = wd.varies ? 'My days change week to week' : dayList(wd.days)
+          return { text: withNote(days, wd.note), muted: false }
+        }
+        case 'hoursPattern': {
+          const pick = PATTERN_OPTIONS.find((o) => o.key === hours.pattern)
+          if (!pick) return hours.note.trim() ? { text: hours.note.trim(), muted: false } : { text: '(no answer)', muted: true }
+          return { text: withNote(shortLabel(pick.label), hours.pattern === 'varies' ? '' : hours.note), muted: false }
+        }
         case 'hoursStart':
-          return { text: formatHour(about.workHours[0]), muted: false }
+          return { text: shortHour(hours.blocks[0]?.[0] ?? 9), muted: false }
         case 'hoursEnd':
-          return { text: formatHour(about.workHours[1]), muted: false }
+          return { text: shortHour(hours.blocks[0]?.[1] ?? 17.5), muted: false }
+        case 'hoursSplit':
+          return { text: hoursText(hours) ?? '(no answer)', muted: !hoursText(hours) }
+        case 'hoursVaries':
+          return hours.note.trim() ? { text: hours.note.trim(), muted: false } : { text: '(no answer)', muted: true }
+        case 'outside': {
+          const pick = OUTSIDE_OPTIONS.find((o) => o.key === hours.outside)
+          if (!pick) return hours.outsideNote.trim() ? { text: hours.outsideNote.trim(), muted: false } : { text: '(no answer)', muted: true }
+          return { text: withNote(pick.label, hours.outsideNote), muted: false }
+        }
         default: {
           const v = about[p.step].trim()
           if (p.step === 'pronouns' && !v) return { text: 'Prefer not to say', muted: false }
@@ -279,7 +341,7 @@ export function ChatFlow({
     const end = threadEnd(id)
     for (let i = 1; i < end; i++) {
       const p = SEQ[i]
-      if (threadOf(p) !== id) continue
+      if (threadOf(p) !== id || !stepApplies(p, about)) continue
       const r = reply(p)
       out.push(
         <div key={i}>
@@ -328,26 +390,70 @@ export function ChatFlow({
 
   const question = cur.kind === 'question' ? cur : null
   const isTimeStep = (cur.kind === 'about' && isHours(cur.step)) || question?.q.type === 'timerange'
+  const noteStep = cur.kind === 'about' && isNoteStep(cur.step) ? cur.step : null
+  /** The free text an "About you" step saves as it's typed. */
+  const aboutNote = (step: NoteStep): string =>
+    step === 'workDays' ? about.workDays.note : step === 'outside' ? hours.outsideNote : hours.note
+  const setAboutNote = (step: NoteStep, v: string) => {
+    if (step === 'workDays') setAbout('workDays', { ...about.workDays, note: v })
+    else if (step === 'outside') setAbout('workHours', { ...hours, outsideNote: v })
+    else setAbout('workHours', { ...hours, note: v })
+  }
   const answer: Answer = question ? (answers[question.q.id] && !answers[question.q.id].skipped ? answers[question.q.id] : {}) : {}
   const ownTextQuestion = question && question.q.type === 'text'
   /** Where the compose box writes: a typed draft, the short-text answer, or the "in my own words" note. */
-  const composeMode: 'draft' | 'value' | 'note' | 'none' =
-    typeToStart || (cur.kind === 'about' && cur.step !== 'avatar') || isTimeStep
+  const composeMode: 'draft' | 'value' | 'note' | 'aboutNote' | 'none' = noteStep
+    ? 'aboutNote'
+    : typeToStart || (cur.kind === 'about' && cur.step !== 'avatar') || isTimeStep
       ? 'draft'
       : ownTextQuestion
         ? 'value'
         : question
           ? 'note'
           : 'none'
-  const composed = composeMode === 'draft' ? draft : composeMode === 'value' ? (answer.value ?? '') : composeMode === 'note' ? (answer.text ?? '') : ''
-  const composeMax = composeMode === 'value' && question?.q.type === 'text' ? question.q.maxLength : composeMode === 'note' ? WRITE_OWN_MAX : 60
+  const composed =
+    composeMode === 'draft'
+      ? draft
+      : composeMode === 'value'
+        ? (answer.value ?? '')
+        : composeMode === 'note'
+          ? (answer.text ?? '')
+          : noteStep
+            ? aboutNote(noteStep)
+            : ''
+  const composeMax =
+    composeMode === 'value' && question?.q.type === 'text'
+      ? question.q.maxLength
+      : composeMode === 'note'
+        ? WRITE_OWN_MAX
+        : composeMode === 'aboutNote'
+          ? ABOUT_NOTE_MAX
+          : 60
+
+  /** Whether an "About you" step with its own replies has an answer to send. */
+  const noteStepReady = (step: NoteStep): boolean => {
+    switch (step) {
+      case 'workDays':
+        return about.workDays.varies || about.workDays.days.length > 0
+      case 'hoursPattern':
+        return hours.pattern !== null || !!hours.note.trim()
+      case 'hoursSplit':
+        return true
+      case 'hoursVaries':
+        return !!hours.note.trim()
+      case 'outside':
+        return hours.outside !== null || !!hours.outsideNote.trim()
+    }
+  }
 
   const canSend =
     viewing &&
     !typing &&
     (composeMode === 'draft'
       ? draft.trim().length > 0
-      : question
+      : noteStep
+        ? noteStepReady(noteStep)
+        : question
         ? hasChoice(question.q, answer) || !!answer.text?.trim() || question.q.type === 'rank'
         : false)
 
@@ -425,8 +531,11 @@ export function ChatFlow({
     }
   }
 
-  /** On to the next step; finishing a level's last question clears the level. */
-  const next = (sound?: SoundName) => {
+  /**
+   * On to the next step that is asked; finishing a level's last question clears the level. `ab` is the "About you"
+   * just saved, when the step after depends on it (a timer can fire before the saved state reaches this render).
+   */
+  const next = (sound?: SoundName, ab: About = about) => {
     if (cur.kind === 'question' && endsStretch(pos)) {
       onCompleteLevel(cur.level)
       playSound('levelUp')
@@ -440,16 +549,16 @@ export function ChatFlow({
         onEditDone()
         return
       }
-      goTo(pos + 1, null)
+      goTo(stepAfter(pos, ab), null)
       return
     }
-    goTo(pos + 1, sound)
+    goTo(stepAfter(pos, ab), sound)
   }
 
   /** Show the tapped reply as selected for a moment, then move on. */
-  const nextSoon = () => {
+  const nextSoon = (ab?: About) => {
     window.clearTimeout(advanceTimer.current)
-    advanceTimer.current = window.setTimeout(() => next(), reduced ? 120 : 380)
+    advanceTimer.current = window.setTimeout(() => next(undefined, ab), reduced ? 120 : 380)
   }
 
   /** Redo a finished level from its chat, then come back to where the conversation was. */
@@ -462,10 +571,20 @@ export function ChatFlow({
 
   const setAbout = <K extends keyof About>(k: K, v: About[K]) => onAbout({ ...about, [k]: v })
 
-  /** Shows what was typed, and says why it couldn't be used, as the current character. */
-  const askAgain = (reply: string) => {
-    setRetry({ you: draft.trim(), reply })
+  /** Shows what was typed (if anything), and says why it couldn't be used, as the current character. */
+  const askAgain = (reply: string, you = composeMode === 'draft' ? draft.trim() : '') => {
+    setRetry({ you, reply })
     playSound('receive')
+  }
+
+  /** "How does your workday usually look?": the blocks start fresh when the kind of day changes. */
+  const pickPattern = (pattern: HoursPattern) => {
+    const fresh: Partial<WorkHours> =
+      pattern === hours.pattern ? {} : pattern === 'one' ? { blocks: [[9, 17.5]], byDay: null } : pattern === 'split' ? { blocks: [[9, 13]], byDay: null } : {}
+    const ab: About = { ...about, workHours: { ...hours, ...fresh, pattern } }
+    onAbout(ab)
+    // Tapping a reply sends it, unless they are also typing a note to go with it.
+    if (!hours.note.trim() || pattern === 'varies') nextSoon(ab)
   }
 
   /** Reads a typed time, or asks again. End times may be midnight (12 AM), read as the end of the day. */
@@ -541,12 +660,32 @@ export function ChatFlow({
       if (cur.step === 'hoursStart') {
         const h = readTime(false)
         if (h === null) return
-        setAbout('workHours', [h, about.workHours[1]])
+        setAbout('workHours', { ...hours, byDay: null, blocks: [[h, hours.blocks[0]?.[1] ?? 17.5]] })
       }
       if (cur.step === 'hoursEnd') {
-        const h = readTime(true, about.workHours[0])
+        const h = readTime(true)
         if (h === null) return
-        setAbout('workHours', [about.workHours[0], h])
+        // A finish before the start is a shift that runs past midnight.
+        const block: Block = [hours.blocks[0]?.[0] ?? 9, h]
+        const problem = blockProblem([block])
+        if (problem) return askAgain(problem.message.replace('That block finishes when it starts', `That's when you start`))
+        setAbout('workHours', { ...hours, byDay: null, blocks: [block] })
+      }
+      if (cur.step === 'hoursPattern' && !hours.pattern) {
+        // Described in their own words instead of picking: that's hours that vary, already explained.
+        const ab: About = { ...about, workHours: { ...hours, pattern: 'varies' } }
+        onAbout(ab)
+        goTo(stepAfter(stepAfter(pos, ab), ab))
+        return
+      }
+      if (cur.step === 'hoursSplit') {
+        const problem = hours.byDay ? groupsProblem(hours.byDay) : blockProblem(hours.blocks)?.message
+        if (problem) return askAgain(problem)
+        setAbout('workHours', {
+          ...hours,
+          blocks: sortBlocks(hours.blocks),
+          byDay: hours.byDay?.map((g) => ({ ...g, blocks: sortBlocks(g.blocks) })) ?? null,
+        })
       }
       next()
       return
@@ -574,7 +713,7 @@ export function ChatFlow({
 
   const backFrom = redo?.from ?? historyFrom
   const canBack = viewing && pos > backFrom
-  const back = () => goTo(pos - 1)
+  const back = () => goTo(stepBefore(pos, about))
 
   // ----- Reply options for the current step -----
 
@@ -681,9 +820,72 @@ export function ChatFlow({
               </ReplyButton>
             </>
           )
+        case 'workDays':
+          return (
+            <>
+              <p className="chat-hint">Tap your days, then press Send</p>
+              <WorkDaysInput
+                value={about.workDays}
+                onChange={(wd) => setAbout('workDays', wd)}
+                onVaries={() => window.setTimeout(() => composeRef.current?.focus(), 50)}
+              />
+            </>
+          )
+        case 'hoursPattern':
+          return (
+            <>
+              <p className="chat-hint">Tap one, or describe it in your own words below</p>
+              <div role="radiogroup" aria-label="How your workday usually looks" className="flex flex-col items-center gap-2">
+                {PATTERN_OPTIONS.map((o) => (
+                  <ReplyButton key={o.key} icon={o.icon} selected={hours.pattern === o.key} onSelect={() => pickPattern(o.key)}>
+                    {o.label}
+                  </ReplyButton>
+                ))}
+              </div>
+            </>
+          )
         case 'hoursStart':
         case 'hoursEnd':
           return <p className="chat-hint">Type the time in the box below, with AM or PM</p>
+        case 'hoursSplit':
+          return (
+            <>
+              <p className="chat-hint">Set your blocks, then press Send</p>
+              <div className="chat-card">
+                <SplitHoursInput
+                  hours={hours}
+                  workDays={about.workDays}
+                  onChange={(h) => {
+                    setRetry(null)
+                    setAbout('workHours', h)
+                  }}
+                />
+              </div>
+            </>
+          )
+        case 'hoursVaries':
+          return <p className="chat-hint">Type in the box below</p>
+        case 'outside':
+          return (
+            <>
+              <p className="chat-hint">Tap a reply, or say it in your own words below</p>
+              <div role="radiogroup" aria-label="Messages outside your hours" className="flex flex-col items-center gap-2">
+                {OUTSIDE_OPTIONS.map((o) => (
+                  <ReplyButton
+                    key={o.key}
+                    icon={o.icon}
+                    selected={hours.outside === o.key}
+                    onSelect={() => {
+                      setAbout('workHours', { ...hours, outside: o.key })
+                      if (!hours.outsideNote.trim()) nextSoon()
+                    }}
+                  >
+                    {o.label}
+                  </ReplyButton>
+                ))}
+              </div>
+            </>
+          )
         default:
           return <p className="chat-hint">Type in the box below</p>
       }
@@ -711,7 +913,7 @@ export function ChatFlow({
   /** The last thing said in a chat that isn't the live one. */
   const lastLine = (id: CharacterId): string => {
     let i = threadEnd(id) - 1
-    while (i >= 1 && threadOf(SEQ[i]) !== id) i--
+    while (i >= 1 && (threadOf(SEQ[i]) !== id || !stepApplies(SEQ[i], about))) i--
     if (i < 1) return id === 'pip' ? 'Welcome!' : 'Say hi!'
     if (endsStretch(i)) return CHARACTER_BY_ID[id].bye(nextAfter(i).name)
     return `You: ${reply(SEQ[i]).text}`
@@ -747,7 +949,11 @@ export function ChatFlow({
   // ----- Title, status bar and footer -----
 
   const viewLevel = who.level ? LEVEL_BY_ID[who.level] : null
-  const aboutIndex = cur.kind === 'about' ? ABOUT_STEPS.indexOf(cur.step) + 1 : 0
+  /** The "About you" steps asked, given the kind of workday picked (counted as one block until it's picked). */
+  const aboutAsked = ABOUT_STEPS.filter((st) =>
+    aboutStepApplies(st, hours.pattern ? about : { ...about, workHours: { ...hours, pattern: 'one' } }),
+  )
+  const aboutIndex = cur.kind === 'about' ? aboutAsked.indexOf(cur.step) + 1 : 0
   const answeredOverall = QUESTIONS.filter((x) => isAnswered(x, answers[x.id])).length
   const subtitle = `${who.name} · ${viewLevel ? `Level ${viewLevel.number}: ${viewLevel.funName}` : viewing && cur.kind === 'done' ? 'All done' : viewing && cur.kind === 'welcome' ? 'Welcome' : 'About you'}`
   const status = !viewing
@@ -757,7 +963,7 @@ export function ChatFlow({
       : cur.kind === 'welcome'
         ? 'Welcome'
         : cur.kind === 'about'
-          ? `About you · ${aboutIndex} of ${ABOUT_STEPS.length}`
+          ? `About you · ${aboutIndex} of ${aboutAsked.length}`
           : question
             ? `Level ${LEVEL_BY_ID[question.level].number} of ${LEVELS.length} · Question ${question.index + 1} of ${question.total}`
             : 'All done'
@@ -767,7 +973,9 @@ export function ChatFlow({
       ? 'Tap a reply above'
       : typeToStart
         ? 'Type "let\'s go"'
-        : cur.kind === 'about' && cur.step === 'timezone'
+        : noteStep
+          ? NOTE_PLACEHOLDERS[noteStep](about)
+          : cur.kind === 'about' && cur.step === 'timezone'
           ? 'Type "yes", or your city, e.g. Colombo'
           : cur.kind === 'about' && isTextField(cur.step)
             ? PLACEHOLDERS[cur.step]
@@ -787,7 +995,9 @@ export function ChatFlow({
     >
       <div className="relative flex-1">
         <label htmlFor="chat-compose" className="sr-only">
-          {composeMode === 'note' ? 'Or say it in your own words (optional, shown exactly as you write it)' : `Message ${speaker.name}`}
+          {composeMode === 'note' || (composeMode === 'aboutNote' && noteStep !== 'hoursVaries' && !(noteStep === 'workDays' && about.workDays.varies))
+            ? 'Or say it in your own words (optional, shown exactly as you write it)'
+            : `Message ${speaker.name}`}
         </label>
         <textarea
           ref={composeRef}
@@ -807,6 +1017,10 @@ export function ChatFlow({
             } else if (composeMode === 'note') {
               window.clearTimeout(advanceTimer.current)
               change({ text: v })
+            } else if (noteStep) {
+              window.clearTimeout(advanceTimer.current)
+              setRetry(null)
+              setAboutNote(noteStep, v)
             }
           }}
           onKeyDown={(e) => {
@@ -817,7 +1031,7 @@ export function ChatFlow({
           }}
           className={`chat-input h-full w-full resize-none px-3 py-2 text-[15px] ${composeMode === 'none' ? 'bg-slate-50' : ''}`}
         />
-        {composeMode === 'note' && composed.length > 0 && (
+        {(composeMode === 'note' || composeMode === 'aboutNote') && composed.length > 0 && (
           <span className="pointer-events-none absolute right-2 bottom-1 text-[10px] text-slate-500">
             {composed.length}/{composeMax}
           </span>
@@ -910,7 +1124,7 @@ export function ChatFlow({
               <span className="min-w-28 shrink-0 truncate">{status}</span>
               {viewing && cur.kind === 'about' && (
                 <>
-                  <ProgressBar value={aboutIndex - 1} max={ABOUT_STEPS.length} label="About you progress" />
+                  <ProgressBar value={aboutIndex - 1} max={aboutAsked.length} label="About you progress" />
                   <span className="shrink-0">About you</span>
                 </>
               )}
@@ -942,9 +1156,11 @@ export function ChatFlow({
             )}
             {retry && !typing && (
               <div key={`${retry.you}|${retry.reply}`} className="anim-pop">
-                <MeLine name={me} about={about}>
-                  {retry.you}
-                </MeLine>
+                {retry.you && (
+                  <MeLine name={me} about={about}>
+                    {retry.you}
+                  </MeLine>
+                )}
                 <BotLine who={speaker}>{retry.reply}</BotLine>
               </div>
             )}

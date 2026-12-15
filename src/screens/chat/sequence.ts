@@ -1,13 +1,28 @@
 import { CHARACTERS, type CharacterId } from '../../config/characters'
 import { LEVELS } from '../../config/levels'
 import { questionsForLevel } from '../../config/questions'
-import type { Answer, LevelId, Question } from '../../config/types'
+import type { About, Answer, LevelId, Question } from '../../config/types'
 
 // The whole conversation as one list of steps. Each step belongs to one chat: Pip's (welcome, "About you"
 // and the wrap-up) or the chat with the character who runs that level.
 
 export type TextField = 'name' | 'role' | 'team' | 'pronouns'
-export type AboutStep = TextField | 'avatar' | 'timezone' | 'hoursStart' | 'hoursEnd'
+export type AboutStep =
+  | TextField
+  | 'avatar'
+  | 'timezone'
+  | 'workDays'
+  /** "How does your workday usually look?": one block, split shifts, or it varies. */
+  | 'hoursPattern'
+  /** One block: start, then finish, typed. */
+  | 'hoursStart'
+  | 'hoursEnd'
+  /** Split shifts: the blocks, and whether they're the same every working day. */
+  | 'hoursSplit'
+  /** It varies: in their own words. */
+  | 'hoursVaries'
+  /** Split shifts and varying hours: is it OK to message outside them? */
+  | 'outside'
 
 export type Pos =
   | { kind: 'welcome' }
@@ -15,10 +30,62 @@ export type Pos =
   | { kind: 'question'; level: LevelId; q: Question; index: number; total: number; part?: 'start' | 'end' }
   | { kind: 'done' }
 
-export const ABOUT_STEPS: AboutStep[] = ['name', 'avatar', 'role', 'team', 'pronouns', 'timezone', 'hoursStart', 'hoursEnd']
+export const ABOUT_STEPS: AboutStep[] = [
+  'name',
+  'avatar',
+  'role',
+  'team',
+  'pronouns',
+  'timezone',
+  'workDays',
+  'hoursPattern',
+  'hoursStart',
+  'hoursEnd',
+  'hoursSplit',
+  'hoursVaries',
+  'outside',
+]
 const TEXT_FIELDS: AboutStep[] = ['name', 'role', 'team', 'pronouns']
 export const isTextField = (s: AboutStep): s is TextField => TEXT_FIELDS.includes(s)
 export const isHours = (s: AboutStep) => s === 'hoursStart' || s === 'hoursEnd'
+
+/** Whether an "About you" step is asked, given the answer to "How does your workday usually look?". */
+export function aboutStepApplies(step: AboutStep, about: About): boolean {
+  const p = about.workHours.pattern
+  switch (step) {
+    case 'hoursStart':
+    case 'hoursEnd':
+      return p === 'one'
+    case 'hoursSplit':
+      return p === 'split'
+    case 'hoursVaries':
+      return p === 'varies'
+    case 'outside':
+      return p === 'split' || p === 'varies'
+    default:
+      return true
+  }
+}
+
+/** Steps that aren't asked (the working-hours branches not taken) are passed over everywhere. */
+export const stepApplies = (p: Pos, about: About) => p.kind !== 'about' || aboutStepApplies(p.step, about)
+
+/** The next step that is asked after step i. */
+export function stepAfter(i: number, about: About): number {
+  let n = i + 1
+  while (n < SEQ.length - 1 && !stepApplies(SEQ[n], about)) n++
+  return n
+}
+
+/** The step asked before step i. */
+export function stepBefore(i: number, about: About): number {
+  let n = i - 1
+  while (n > 0 && !stepApplies(SEQ[n], about)) n--
+  return n
+}
+
+/** Step i is the last one asked before the conversation moves to another chat. */
+export const endsStretchFor = (i: number, about: About) => i + 1 < SEQ.length && threadOf(SEQ[stepAfter(i, about)]) !== threadOf(SEQ[i])
 
 /** Welcome, "About you", then every level's questions in order (a time range is asked as two questions), then the end. */
 export const SEQ: Pos[] = (() => {

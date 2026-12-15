@@ -626,6 +626,50 @@ button.chat-winbtn:focus-visible {
 .chat-pole + .chat-pole > b {
   background: var(--accent-500);
 }
+/* A time range in smaller text under a reply's label, e.g. "5 to 8 AM". */
+.chat-reply-hint {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.75;
+}
+.chat-time-select {
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  border: 1.5px solid color-mix(in srgb, var(--accent-500) 60%, white);
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e1b3a;
+}
+.chat-time-select:focus-visible {
+  outline: 2px solid var(--accent-700);
+  outline-offset: 1px;
+}
+.chat-block-bad .chat-time-select {
+  border-color: #be123c;
+}
+.chat-icon-btn {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #475569;
+}
+.chat-icon-btn:hover {
+  background: var(--accent-100);
+}
+.chat-day-group {
+  padding: 8px 10px 10px;
+  border-radius: 12px;
+  border: 1.5px dashed color-mix(in srgb, var(--accent-500) 50%, white);
+  background: #fff;
+}
 .chat-card {
   padding: 12px;
   border-radius: 14px;
