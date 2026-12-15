@@ -1,10 +1,11 @@
-import { Clock, Eye, EyeOff, Pencil, RotateCcw } from 'lucide-react'
+import { Eye, EyeOff, Pencil, RotateCcw } from 'lucide-react'
 import { forwardRef, type ReactNode } from 'react'
 import { ETHICS_NOTE } from '../config/levels'
 import type { CardId } from '../config/types'
 import type { CardModel, DimensionRow, ProfileModel } from '../lib/profile'
 import { tzLabel } from '../lib/timezone'
-import { Avatar, LevelIcon } from './ui'
+import { slug } from '../lib/exporting'
+import { Avatar } from './ui'
 import { Y2KIcon } from './Y2KIcon'
 
 export interface CardControls {
@@ -13,13 +14,24 @@ export interface CardControls {
   onRetake: (id: CardId) => void
 }
 
+/** The – ▢ ✕ of a Y2K title bar. Only decoration: the report's windows don't open or close. */
+function FakeButtons() {
+  return (
+    <span className="rpt-winbtns" aria-hidden="true">
+      <span>–</span>
+      <span>▢</span>
+      <span>✕</span>
+    </span>
+  )
+}
+
 function Spectrum({ d }: { d: DimensionRow }) {
   if (d.ownWords) {
     return (
       <div className="mb-2">
-        <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{d.name}</div>
+        <div className="rpt-label">{d.name}</div>
         {d.ownWords.map((w, i) => (
-          <p key={i} className="mt-0.5 whitespace-pre-wrap border-l-2 border-brand-300 pl-2 italic text-slate-800">
+          <p key={i} className="rpt-quote mt-0.5 whitespace-pre-wrap">
             “{w}”
           </p>
         ))}
@@ -30,16 +42,13 @@ function Spectrum({ d }: { d: DimensionRow }) {
   return (
     <div className="spectrum mb-2" role="img" aria-label={`${d.name}: ${d.label}. Spectrum from ${d.poleA} to ${d.poleB}.`}>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{d.name}</span>
+        <span className="rpt-label">{d.name}</span>
         <span className="font-bold text-brand-800">{d.label}</span>
       </div>
-      <div className="relative my-1 h-2.5 rounded-full border border-slate-300 bg-gradient-to-r from-brand-100 via-white to-brand-100">
-        <div className="absolute inset-y-0 left-1/3 w-px bg-slate-300" />
-        <div className="absolute inset-y-0 left-2/3 w-px bg-slate-300" />
-        <div
-          className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-brand-700 shadow ring-1 ring-brand-900"
-          style={{ left: `${Math.min(97, Math.max(3, pos))}%` }}
-        />
+      <div className="rpt-track relative my-1 h-2.5 rounded-full">
+        <div className="absolute inset-y-0 left-1/3 w-px bg-white/80" />
+        <div className="absolute inset-y-0 left-2/3 w-px bg-white/80" />
+        <div className="rpt-thumb absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: `${Math.min(97, Math.max(3, pos))}%` }} />
       </div>
       <div className="spectrum-poles flex justify-between text-[10px] text-slate-600">
         <span>{d.poleA}</span>
@@ -53,7 +62,7 @@ function Chips({ items }: { items: { label: string; icon?: string }[] }) {
   return (
     <span className="chips inline-flex flex-wrap gap-1 align-middle">
       {items.map((it, i) => (
-        <span key={i} className="chip inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-50 px-2 py-0.5 text-[11px] text-slate-800">
+        <span key={i} className="chip rpt-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] text-slate-800">
           {it.icon && <Y2KIcon name={it.icon} size={16} className="chip-icon" />}
           <span className="whitespace-pre-wrap">{it.label}</span>
         </span>
@@ -67,8 +76,8 @@ function Notes({ notes }: { notes: string[] }) {
   return (
     <div className="mt-2 space-y-1">
       {notes.map((n, i) => (
-        <p key={i} className="whitespace-pre-wrap rounded-lg bg-brand-50 px-2 py-1 text-slate-800">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-brand-800">In my words: </span>
+        <p key={i} className="rpt-note whitespace-pre-wrap px-2 py-1 text-slate-800">
+          <span className="rpt-label text-accent-700!">In my words: </span>
           <span className="italic">“{n}”</span>
         </p>
       ))}
@@ -92,20 +101,17 @@ function CardShell({
   children: ReactNode
 }) {
   return (
-    <section
-      aria-label={title}
-      className={`card rounded-xl border bg-white p-3 ${hidden ? 'border-dashed border-slate-300 opacity-60' : 'border-slate-200'}`}
-    >
-      <h3 className="mb-2 flex items-center gap-1.5 text-[13px] font-bold text-slate-900">
-        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brand-100 text-brand-800">
-          <LevelIcon name={icon} size={14} />
-        </span>
-        {title}
-        {hidden && <span className="ml-auto rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-700">Hidden</span>}
+    <section aria-label={title} className={`card rpt-window ${hidden ? 'is-hidden' : ''}`}>
+      <h3 className="rpt-titlebar">
+        <Y2KIcon name={icon} size={18} tone="silver" />
+        <span className="truncate">{title}</span>
+        {hidden && <span className="rpt-hidden-tag">Hidden</span>}
+        <FakeButtons />
       </h3>
+      <div className="rpt-window-body">
       {children}
       {controls && (
-        <div className="no-print mt-3 flex flex-wrap gap-1 border-t border-slate-100 pt-2">
+        <div className="no-print mt-3 flex flex-wrap gap-1 border-t border-brand-100 pt-2">
           <button
             type="button"
             onClick={() => controls.onToggleHidden(id)}
@@ -131,6 +137,7 @@ function CardShell({
           </button>
         </div>
       )}
+      </div>
     </section>
   )
 }
@@ -146,7 +153,7 @@ function SectionCard({ card, controls }: { card: CardModel; controls?: CardContr
         <dl className="space-y-1">
           {card.tags.map((t) => (
             <div key={t.label}>
-              <dt className="inline text-[11px] font-semibold text-slate-700">{t.label}: </dt>
+              <dt className="rpt-dt">{t.label}: </dt>
               <dd className="inline">
                 <Chips items={t.items} />
               </dd>
@@ -174,18 +181,26 @@ export const ProfileDocument = forwardRef<HTMLDivElement, Props>(function Profil
   const sub = [a.role, a.team].filter(Boolean).join(' · ')
   const f = model.fun
   return (
-    <article ref={ref} className="profile-doc mx-auto w-full max-w-[820px] rounded-2xl bg-white p-5 text-slate-900 shadow-sm ring-1 ring-slate-200 sm:p-7">
-      <header className="flex flex-col gap-4 border-b-2 border-brand-600 pb-4 sm:flex-row sm:items-center">
+    <article ref={ref} className="profile-doc rpt-doc mx-auto w-full max-w-[820px] text-slate-900">
+      <div className="rpt-doc-titlebar" aria-hidden="true">
+        <Y2KIcon name="Sparkles" size={18} tone="silver" />
+        <span className="truncate">work_with_{slug(a.name || 'me')}.exe</span>
+        <FakeButtons />
+      </div>
+      <div className="rpt-doc-body">
+      <header className="rpt-header flex flex-col gap-4 pb-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
-          <Avatar kind={a.avatar.kind} value={a.avatar.value} name={a.name} size={60} />
+          <span className="rpt-avatar">
+            <Avatar kind={a.avatar.kind} value={a.avatar.value} name={a.name} size={60} />
+          </span>
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-brand-700">How to work with me</p>
-            <h2 className="text-2xl font-extrabold leading-tight">{a.name || 'Me'}</h2>
+            <p className="rpt-kicker">♡ How to work with me ♡</p>
+            <h2 className="rpt-name text-2xl font-extrabold leading-tight">{a.name || 'Me'}</h2>
             {sub && <p className="text-[13px] text-slate-700">{sub}</p>}
             {a.pronouns && <p className="text-[12px] text-slate-600">Pronouns: {a.pronouns}</p>}
           </div>
         </div>
-        <dl className="grid flex-1 gap-x-4 gap-y-0.5 text-[12px] sm:ml-auto sm:max-w-[300px]">
+        <dl className="rpt-hours grid flex-1 gap-x-4 gap-y-0.5 text-[12px] sm:ml-auto sm:max-w-[320px]">
           <div className="flex gap-1">
             <dt className="font-semibold text-slate-700">Time zone:</dt>
             <dd>{tzLabel(a.timezone)}</dd>
@@ -201,8 +216,8 @@ export const ProfileDocument = forwardRef<HTMLDivElement, Props>(function Profil
             </div>
           )}
           {model.reachHours && (
-            <div className="mt-1 flex items-center gap-1 rounded-md bg-brand-50 px-2 py-1">
-              <Clock size={13} className="text-brand-700" aria-hidden="true" />
+            <div className="rpt-reach mt-1 flex items-center gap-1 px-2 py-1">
+              <Y2KIcon name="Timer" size={16} tone="accent" />
               <dt className="font-semibold text-brand-900">Best hours to reach me:</dt>
               <dd className="font-semibold">{model.reachHours}</dd>
             </div>
@@ -211,21 +226,25 @@ export const ProfileDocument = forwardRef<HTMLDivElement, Props>(function Profil
       </header>
 
       {model.workStyle && (
-        <p className="mt-4 text-[15px]">
-          <span className="mr-1 text-[10px] font-bold uppercase tracking-widest text-brand-700">My work style in one line:</span>
+        <p className="rpt-style mt-4 text-[15px]">
+          <span className="rpt-kicker mr-1">My work style in one line:</span>
           <strong className="text-brand-900">{model.workStyle}.</strong>
         </p>
       )}
 
       {model.tips.length > 0 && (
-        <section className="tips mt-3 rounded-xl border-2 border-brand-200 bg-brand-50 p-3" aria-label="Top tips for working with me">
-          <h3 className="mb-1.5 text-[13px] font-bold text-brand-900">
-            My top {model.tips.length} tip{model.tips.length > 1 ? 's' : ''} for working with me
+        <section className="rpt-window rpt-tips mt-3" aria-label="Top tips for working with me">
+          <h3 className="rpt-titlebar">
+            <Y2KIcon name="Star" size={18} tone="silver" />
+            <span className="truncate">
+              My top {model.tips.length} tip{model.tips.length > 1 ? 's' : ''} for working with me
+            </span>
+            <FakeButtons />
           </h3>
-          <ol className="grid gap-1 sm:grid-cols-1">
+          <ol className="tips rpt-window-body grid gap-1 sm:grid-cols-1">
             {model.tips.map((t, i) => (
               <li key={t.key} className="flex gap-2">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-700 text-[11px] font-bold text-white">{i + 1}</span>
+                <span className="rpt-num flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white">{i + 1}</span>
                 <span>
                   <strong>{t.title}.</strong> {t.text}
                 </span>
@@ -254,7 +273,7 @@ export const ProfileDocument = forwardRef<HTMLDivElement, Props>(function Profil
             <dl className="space-y-1">
               {f.thisOrThat.length > 0 && (
                 <div>
-                  <dt className="inline text-[11px] font-semibold text-slate-700">This or that: </dt>
+                  <dt className="rpt-dt">This or that: </dt>
                   <dd className="inline">
                     <Chips items={f.thisOrThat} />
                   </dd>
@@ -262,7 +281,7 @@ export const ProfileDocument = forwardRef<HTMLDivElement, Props>(function Profil
               )}
               {f.snack && (
                 <div>
-                  <dt className="inline text-[11px] font-semibold text-slate-700">Go-to snack: </dt>
+                  <dt className="rpt-dt">Go-to snack: </dt>
                   <dd className="inline">
                     <Chips items={[f.snack]} />
                   </dd>
@@ -270,7 +289,7 @@ export const ProfileDocument = forwardRef<HTMLDivElement, Props>(function Profil
               )}
               {f.talent && (
                 <div>
-                  <dt className="inline text-[11px] font-semibold text-slate-700">Hidden talent: </dt>
+                  <dt className="rpt-dt">Hidden talent: </dt>
                   <dd className="inline">
                     <Chips items={[f.talent]} />
                   </dd>
@@ -278,13 +297,13 @@ export const ProfileDocument = forwardRef<HTMLDivElement, Props>(function Profil
               )}
               {f.funFact && (
                 <div>
-                  <dt className="inline text-[11px] font-semibold text-slate-700">Fun fact: </dt>
+                  <dt className="rpt-dt">Fun fact: </dt>
                   <dd className="inline whitespace-pre-wrap">{f.funFact}</dd>
                 </div>
               )}
               {f.askMe && (
                 <div>
-                  <dt className="inline text-[11px] font-semibold text-slate-700">Ask me about: </dt>
+                  <dt className="rpt-dt">Ask me about: </dt>
                   <dd className="inline whitespace-pre-wrap">{f.askMe}</dd>
                 </div>
               )}
@@ -294,8 +313,8 @@ export const ProfileDocument = forwardRef<HTMLDivElement, Props>(function Profil
         )}
       </div>
 
-      <footer className="mt-2 border-t border-slate-200 pt-2 text-[10px] text-slate-600">
-        <p className="font-semibold text-slate-800">Preferences, not a test. They change over time, so ask me.</p>
+      <footer className="rpt-footer mt-2 pt-2 text-[10px] text-slate-600">
+        <p className="font-semibold text-slate-800">✦ Preferences, not a test. They change over time, so ask me. ✦</p>
         <p>
           {ETHICS_NOTE} · {date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })} · Make your own:{' '}
           <a href={appUrl} className="text-brand-800 underline">
@@ -303,6 +322,7 @@ export const ProfileDocument = forwardRef<HTMLDivElement, Props>(function Profil
           </a>
         </p>
       </footer>
+      </div>
     </article>
   )
 })

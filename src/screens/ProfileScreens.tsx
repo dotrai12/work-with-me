@@ -1,9 +1,11 @@
 import { ArrowLeft, ArrowRight, Copy, Download, FileText, Image, Link2, MessageCircle, Palette, Pencil, Trophy } from 'lucide-react'
-import { useMemo, useRef, useState, type RefObject } from 'react'
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { ETHICS_NOTE } from '../config/levels'
 import type { AppState, CardId, ThemeId } from '../config/types'
 import { ProfileDocument, type CardControls } from '../components/ProfileDocument'
+import { WindowButtons } from '../components/chat'
 import { Button, ScreenHeading, useToast } from '../components/ui'
+import { Y2KIcon } from '../components/Y2KIcon'
 import { copyText, downloadPng, printProfile, slug } from '../lib/exporting'
 import { toMarkdown, toPlainText } from '../lib/exportText'
 import { buildProfile } from '../lib/profile'
@@ -38,41 +40,92 @@ export function ThemePicker({ value, onChange }: { value: ThemeId; onChange: (t:
   )
 }
 
-export function ReviewScreen({
+/**
+ * "Review your profile" as a pop-up window over the chat. Cards can be hidden, edited or re-taken, and the
+ * profile can be downloaded from here. Downloads use a copy of the profile without hidden cards or buttons,
+ * kept off screen, so they match what others will see.
+ */
+export function ReviewWindow({
   state,
   onToggleHidden,
   onEdit,
   onRetake,
   onDone,
-  onChat,
+  onClose,
 }: {
   state: AppState
   onToggleHidden: (id: CardId) => void
   onEdit: (id: CardId) => void
   onRetake: (id: CardId) => void
   onDone: () => void
-  onChat: () => void
+  onClose: () => void
 }) {
+  const [max, setMax] = useState(false)
+  const windowRef = useRef<HTMLDivElement>(null)
+  const exportRef = useRef<HTMLDivElement>(null)
+  const { show, node } = useToast()
   const model = useMemo(() => buildProfile(state, { includeHidden: true }), [state])
+  const visible = useMemo(() => buildProfile(state), [state])
   const controls: CardControls = { onToggleHidden, onEdit, onRetake }
+  const title = 'Review your profile'
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  useEffect(() => {
+    windowRef.current?.focus()
+  }, [])
+
   return (
-    <div className="profile-shell mx-auto max-w-4xl px-3 py-6 sm:px-6">
-      <div className="no-print mb-5 px-2">
-        <Button variant="ghost" className="-ml-3 px-3" onClick={onChat}>
-          <MessageCircle size={18} aria-hidden="true" /> Back to the chat
-        </Button>
-        <ScreenHeading className="mt-2 text-2xl font-extrabold">Review your profile</ScreenHeading>
-        <p className="mt-1 max-w-2xl text-slate-600">
-          Hide, edit or re-take any card. Hidden cards are left off your profile and out of share links. <strong>Stress and support</strong> stays hidden unless
-          you switch it on.
-        </p>
+    <div className={`txt-backdrop review-backdrop ${max ? 'is-maximized' : ''}`} onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div
+        ref={windowRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="review-title"
+        tabIndex={-1}
+        className={`txt-window review-window anim-pop ${max ? 'is-maximized' : ''}`}
+      >
+        <div className="no-print chat-titlebar flex h-9 shrink-0 items-center gap-2 px-3 text-sm font-bold text-white" onDoubleClick={() => setMax(!max)}>
+          <Y2KIcon name="Sparkles" size={20} tone="silver" />
+          <span className="truncate">My guide</span>
+          <div className="ml-auto flex">
+            <WindowButtons name={title} maximized={max} onMaximize={() => setMax(!max)} onClose={onClose} />
+          </div>
+        </div>
+        <div className="review-body no-print">
+          <div className="mb-4 px-1">
+            <h2 id="review-title" className="text-xl font-extrabold text-brand-800">
+              {title}
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Hide, edit or re-take any card. Hidden cards are left off your profile, your downloads and share links.{' '}
+              <strong>Stress and support</strong> stays hidden unless you switch it on.
+            </p>
+            <div className="mt-3">
+              <ExportBar state={state} docRef={exportRef} toast={show} />
+            </div>
+          </div>
+          <ProfileDocument model={model} controls={controls} appUrl={appUrl()} />
+        </div>
+        <div className="no-print flex shrink-0 justify-end gap-2 border-t border-slate-200 bg-white px-3 py-2.5">
+          <Button variant="ghost" onClick={onClose} className="px-3 whitespace-nowrap">
+            <MessageCircle size={18} aria-hidden="true" /> Back to chat
+          </Button>
+          <Button onClick={onDone} className="px-4 whitespace-nowrap shadow-md sm:px-6">
+            Looks good, finish <ArrowRight size={18} aria-hidden="true" />
+          </Button>
+        </div>
+        <div className="review-export" aria-hidden="true" inert>
+          <ProfileDocument ref={exportRef} model={visible} appUrl={appUrl()} />
+        </div>
       </div>
-      <ProfileDocument model={model} controls={controls} appUrl={appUrl()} />
-      <div className="no-print sticky bottom-0 mt-5 flex justify-end bg-gradient-to-t from-slate-50 via-slate-50 to-transparent px-2 pb-4 pt-6">
-        <Button onClick={onDone} className="px-7 text-base shadow-md">
-          Looks good, finish <ArrowRight size={18} aria-hidden="true" />
-        </Button>
-      </div>
+      {node}
     </div>
   )
 }

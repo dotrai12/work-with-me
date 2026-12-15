@@ -47,9 +47,8 @@ function resumePoint({ about, answers }: AppState): number {
   return i === -1 ? SEQ.length - 1 : i
 }
 
-/** After the last answer in a chat: how long until the next person's alert pops up, and until their chat opens. */
+/** After the last answer in a chat: how long until the next person's alert pops up. Their chat opens when it is tapped. */
 const ALERT_DELAY = 900
-const OPEN_DELAY = 2600
 
 /** The current question is the page heading. It doesn't take focus, so the chat box keeps the cursor. */
 function Heading({ children }: { children: ReactNode }) {
@@ -59,7 +58,7 @@ function Heading({ children }: { children: ReactNode }) {
 /**
  * The app as a messenger. Pip welcomes people and runs "About you", then hands over to a different character
  * for each level, each in their own chat. As a chat ends, the next person's "new message" alert pops up and
- * their chat opens. Finished chats stay in the list to read back or redo. `editLevel` opens one level's chat
+ * tapping it opens their chat. Finished chats stay in the list to read back or redo. `editLevel` opens one level's chat
  * (from the review screen) and hands back when that level is done.
  */
 export function ChatFlow({
@@ -122,7 +121,6 @@ export function ChatFlow({
   const composeRef = useRef<HTMLTextAreaElement>(null)
   const advanceTimer = useRef<number | undefined>(undefined)
   const alertTimer = useRef<number | undefined>(undefined)
-  const openTimer = useRef<number | undefined>(undefined)
   /** The chat whose alert is on its way. */
   const pending = useRef<CharacterId | null>(null)
   /** Steps whose messages have already been revealed once: coming back to them shows them straight away. */
@@ -145,7 +143,6 @@ export function ChatFlow({
     () => () => {
       window.clearTimeout(advanceTimer.current)
       window.clearTimeout(alertTimer.current)
-      window.clearTimeout(openTimer.current)
       confetti.reset()
     },
     [],
@@ -372,7 +369,6 @@ export function ChatFlow({
 
   /** Opens a chat and marks it read. */
   const openThread = (id: CharacterId) => {
-    window.clearTimeout(openTimer.current)
     if (pending.current === id) {
       window.clearTimeout(alertTimer.current)
       pending.current = null
@@ -383,10 +379,9 @@ export function ChatFlow({
     setListOpen(false)
   }
 
-  /** The conversation has moved on to someone else: their alert pops up, then their chat opens. */
+  /** The conversation has moved on to someone else: their alert pops up and stays until it is tapped. */
   const handOff = (to: CharacterId) => {
     window.clearTimeout(alertTimer.current)
-    window.clearTimeout(openTimer.current)
     pending.current = to
     setUnread((u) => (u.includes(to) ? u : [...u, to]))
     alertTimer.current = window.setTimeout(
@@ -397,7 +392,6 @@ export function ChatFlow({
       },
       reduced ? 150 : ALERT_DELAY,
     )
-    openTimer.current = window.setTimeout(() => openThread(to), reduced ? 1600 : OPEN_DELAY)
   }
 
   // ----- Moving through the conversation -----

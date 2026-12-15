@@ -837,6 +837,39 @@ button.chat-winbtn:focus-visible {
   background: color-mix(in srgb, var(--brand-50) 60%, white);
 }
 
+/* "Review your profile" as a pop-up window over the chat. */
+.review-window {
+  max-width: 900px;
+  height: min(92dvh, 980px);
+  outline: none;
+}
+.review-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 14px 20px;
+  background: linear-gradient(180deg, var(--brand-50), #fff 240px);
+}
+/* The copy that gets downloaded: laid out at full size, but off screen. */
+.review-export {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  width: 820px;
+  pointer-events: none;
+}
+@media (max-width: 639px) {
+  .review-backdrop {
+    padding: 0;
+  }
+  .review-window {
+    height: 100dvh;
+    max-width: none;
+    border-radius: 0;
+    border: 0;
+  }
+}
+
 /* ---------- "New message" alert from the next person ---------- */
 .chat-alert-wrap {
   position: fixed;
@@ -1038,6 +1071,239 @@ button.chat-winbtn:focus-visible {
   font-size: 12px;
   line-height: 1.4;
 }
+
+/* ---------- The report in the Y2K look: a glossy app window holding smaller windows ---------- */
+.rpt-doc {
+  overflow: hidden;
+  border-radius: 14px;
+  border: 2px solid #fff;
+  background:
+    radial-gradient(circle at 8% 6%, #ffe0f6 0, transparent 34%),
+    radial-gradient(circle at 92% 10%, #d6f3ff 0, transparent 38%),
+    radial-gradient(circle at 80% 92%, #e8dcff 0, transparent 40%),
+    radial-gradient(circle at 6% 94%, #dcfff2 0, transparent 36%),
+    linear-gradient(160deg, #fbf8ff, #f2faff 50%, #fff6fc);
+  box-shadow:
+    0 0 0 1px #b9c1da,
+    0 18px 40px -18px rgb(70 50 160 / 0.45);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.rpt-doc-titlebar,
+.rpt-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.35);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.38), transparent 55%),
+    linear-gradient(90deg, var(--brand-800), var(--brand-600) 55%, var(--accent-500));
+}
+.rpt-doc-titlebar {
+  height: 30px;
+  padding: 0 10px;
+  font-family: 'Lucida Console', Monaco, 'Courier New', monospace;
+  font-size: 12px;
+}
+.rpt-doc-body {
+  padding: 16px 18px 14px;
+  /* The faint grid of the app's backdrop. */
+  background-image:
+    linear-gradient(to right, rgb(120 110 200 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(120 110 200 / 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+@media (min-width: 640px) {
+  .rpt-doc-body {
+    padding: 20px 24px 16px;
+  }
+}
+.rpt-winbtns {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.rpt-winbtns span {
+  display: inline-flex;
+  width: 17px;
+  height: 15px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  font-size: 9px;
+  line-height: 1;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.45), rgb(255 255 255 / 0.12));
+  border: 1px solid rgb(255 255 255 / 0.6);
+}
+
+/* A gradient underline, drawn as a background: the image export misreads border-image. */
+.rpt-header {
+  background: linear-gradient(90deg, var(--brand-600), var(--accent-500)) left bottom / 100% 3px no-repeat;
+}
+.rpt-avatar {
+  position: relative;
+  display: inline-flex;
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 5px var(--accent-500),
+    0 6px 14px -4px rgb(70 50 160 / 0.45);
+}
+.rpt-avatar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background-image: radial-gradient(circle at 34% 26%, rgb(255 255 255 / 0.8) 0, rgb(255 255 255 / 0.15) 30%, transparent 46%);
+  pointer-events: none;
+}
+.rpt-kicker {
+  font-family: 'Lucida Console', Monaco, 'Courier New', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-700);
+}
+/* Chrome name, like the app's headings. */
+.rpt-name {
+  background-image: linear-gradient(180deg, var(--brand-900) 0%, var(--brand-800) 40%, var(--brand-600) 52%, var(--brand-900) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* Holographic sticker for the hours. */
+.rpt-hours {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background-image: linear-gradient(100deg, #ffe0f5, #e2ecff 35%, #e3fff1 65%, #fff4d6);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.9),
+    0 0 0 2px #d4c8f0;
+}
+.rpt-reach {
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.75);
+  border: 1px solid color-mix(in srgb, var(--accent-500) 45%, white);
+}
+.rpt-style {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border-top-left-radius: 3px;
+  background: color-mix(in srgb, var(--brand-100) 75%, white);
+  border: 1px solid var(--brand-200);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset;
+}
+
+/* Each card is a small app window. */
+.rpt-window {
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.92);
+  border: 2px solid #fff;
+  box-shadow:
+    0 0 0 1px #b9c1da,
+    0 8px 18px -12px rgb(70 50 160 / 0.5);
+}
+.rpt-window.is-hidden {
+  opacity: 0.6;
+  box-shadow: 0 0 0 1px #b9c1da;
+  border-style: dashed;
+  border-color: #b9c1da;
+}
+.rpt-window.is-hidden .rpt-titlebar {
+  background: linear-gradient(180deg, #ffffff 0%, #eef0f7 48%, #dde2ee 52%, #f3f5fa 100%);
+  color: #475069;
+  text-shadow: none;
+}
+.rpt-window.is-hidden .rpt-winbtns span {
+  border-color: #b9c1da;
+}
+.rpt-titlebar {
+  min-height: 26px;
+  padding: 3px 6px;
+  font-size: 12px;
+}
+.rpt-window-body {
+  padding: 8px 10px 10px;
+}
+.rpt-hidden-tag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fff;
+  color: #475069;
+  font-size: 10px;
+}
+.rpt-tips {
+  background: color-mix(in srgb, var(--brand-50) 80%, white);
+}
+.rpt-num {
+  background-image:
+    radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.7) 0, rgb(255 255 255 / 0.1) 34%, transparent 48%),
+    linear-gradient(160deg, var(--accent-500), var(--brand-600));
+  box-shadow:
+    inset 0 -2px 3px rgb(0 0 0 / 0.18),
+    0 1px 2px rgb(30 20 80 / 0.25);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.3);
+}
+.rpt-label {
+  font-family: 'Lucida Console', Monaco, 'Courier New', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand-700);
+}
+.rpt-dt {
+  display: inline;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--brand-900);
+}
+/* Candy-striped spectrum with a glossy marble. */
+.rpt-track {
+  border: 1px solid var(--brand-200);
+  background-image:
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.55) 0 5px, transparent 5px 10px),
+    linear-gradient(90deg, var(--brand-100), var(--accent-100) 50%, var(--brand-100));
+  box-shadow: inset 0 1px 2px rgb(30 20 80 / 0.15);
+}
+.rpt-thumb {
+  border: 2px solid #fff;
+  background-image:
+    radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.85) 0, rgb(255 255 255 / 0.15) 34%, transparent 50%),
+    linear-gradient(160deg, var(--brand-500), var(--brand-800));
+  box-shadow:
+    0 0 0 1px var(--brand-900),
+    0 2px 4px rgb(30 20 80 / 0.35);
+}
+/* Chrome pills. */
+.rpt-chip {
+  border: 1px solid #b8c0d6;
+  background-image: linear-gradient(180deg, #ffffff 0%, #eef0f7 48%, #dde2ee 52%, #f3f5fa 100%);
+  box-shadow: inset 0 1px 0 #fff;
+}
+/* "In my words" reads like your own chat message. */
+.rpt-note {
+  border-radius: 10px;
+  border-top-left-radius: 3px;
+  background: var(--accent-100);
+  border: 1px solid color-mix(in srgb, var(--accent-500) 45%, white);
+}
+.rpt-quote {
+  padding-left: 8px;
+  border-left: 3px solid var(--accent-500);
+  font-style: italic;
+  color: #1e1b3a;
+}
+.rpt-footer {
+  border-top: 1px dashed #b9c1da;
+  font-family: 'Lucida Console', Monaco, 'Courier New', monospace;
+}
 .profile-columns {
   column-gap: 12px;
 }
@@ -1055,7 +1321,6 @@ button.chat-winbtn:focus-visible {
 .compact {
   font-size: 10.5px;
   line-height: 1.32;
-  padding: 16px !important;
 }
 .compact .profile-columns {
   column-count: 3;
@@ -1064,11 +1329,28 @@ button.chat-winbtn:focus-visible {
 .compact .profile-columns > * {
   margin-bottom: 6px;
 }
-.compact .card {
-  padding: 7px 8px;
+.compact .rpt-window-body {
+  padding: 5px 7px 6px;
 }
-.compact .card h3 {
-  margin-bottom: 4px;
+.compact .rpt-titlebar {
+  min-height: 20px;
+  padding: 2px 5px;
+  font-size: 10.5px;
+}
+.compact .rpt-titlebar .y2k-icon {
+  width: 14px !important;
+  height: 14px !important;
+}
+.compact .rpt-winbtns span {
+  width: 13px;
+  height: 11px;
+  font-size: 7px;
+}
+.compact .rpt-doc-titlebar {
+  height: 22px;
+}
+.compact .rpt-doc-body {
+  padding: 10px 12px 8px;
 }
 .compact .spectrum {
   margin-bottom: 4px;
@@ -1090,9 +1372,9 @@ button.chat-winbtn:focus-visible {
   content: ', ';
 }
 .compact .tips {
-  padding: 8px 10px;
+  padding: 6px 10px;
 }
-.compact .tips ol {
+.compact ol.tips {
   grid-template-columns: 1fr 1fr;
   gap: 3px 14px;
 }
@@ -1147,6 +1429,25 @@ button.chat-winbtn:focus-visible {
   .profile-doc a {
     color: inherit;
     text-decoration: none;
+  }
+  /* Printing from the review pop-up prints only its downloadable copy. */
+  body:has(.review-backdrop) #root > :not(.review-backdrop) {
+    display: none !important;
+  }
+  .review-backdrop,
+  .review-window,
+  .review-export {
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: none !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    animation: none !important;
   }
 }
 

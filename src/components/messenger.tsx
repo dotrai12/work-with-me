@@ -98,7 +98,7 @@ export function ThreadHeader({
 
 /**
  * The "new message" alert from the next person. It slides in at the top of the screen with a knock sound;
- * tapping it opens their chat (the chat also opens by itself shortly after).
+ * it stays until tapped, and tapping it opens their chat.
  */
 export function NewMessageAlert({ who, preview, onOpen }: { who: Character | null; preview: string; onOpen: () => void }) {
   return (

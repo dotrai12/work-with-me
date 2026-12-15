@@ -4,7 +4,7 @@ import { LEVEL_BY_ID } from './config/levels'
 import { questionsForLevel } from './config/questions'
 import { fitForPrint } from './lib/exporting'
 import { decodeShare, emptyState, loadState, saveState } from './lib/state'
-import { ProfileScreen, ReviewScreen, SharedScreen } from './screens/ProfileScreens'
+import { ProfileScreen, ReviewWindow, SharedScreen } from './screens/ProfileScreens'
 import { ResearchWindow } from './screens/ResearchScreen'
 import { BOT } from './components/chat'
 import { MessagePing } from './screens/MessagePing'
@@ -12,9 +12,8 @@ import { ChatFlow } from './screens/ChatFlow'
 
 type Screen =
   | { name: 'start' }
-  /** The chat with Pip. `edit` opens it at one level, from the review screen. */
+  /** The chat with Pip. `edit` opens it at one level, from the review pop-up. */
   | { name: 'chat'; edit?: CardId }
-  | { name: 'review' }
   | { name: 'profile' }
   | { name: 'shared' }
 
@@ -38,6 +37,8 @@ export default function App() {
   const [research, setResearch] = useState(() => readHash().research)
   /** The welcome chat opens from a "new message" alert, once per visit. */
   const [chatOpened, setChatOpened] = useState(false)
+  /** "Review your profile" opens as a pop-up over the chat. */
+  const [review, setReview] = useState(false)
 
   useEffect(() => saveState(state), [state])
 
@@ -58,7 +59,8 @@ export default function App() {
       } else if (h.research) setResearch(true)
     }
     const onBeforePrint = () => {
-      const el = document.querySelector<HTMLElement>('.profile-doc')
+      // From the review pop-up, print the copy without hidden cards.
+      const el = document.querySelector<HTMLElement>('.review-export .profile-doc') ?? document.querySelector<HTMLElement>('.profile-doc')
       if (el) fitForPrint(el)
     }
     window.addEventListener('hashchange', onHash)
@@ -68,6 +70,13 @@ export default function App() {
       window.removeEventListener('beforeprint', onBeforePrint)
     }
   }, [])
+
+  /** Opens the review pop-up over the main chat. */
+  const openReview = () => {
+    setChatOpened(true)
+    setScreen((s) => (s.name === 'chat' && !s.edit ? s : { name: 'chat' }))
+    setReview(true)
+  }
 
   const closeResearch = () => {
     if (window.location.hash === '#research') clearHash()
@@ -102,32 +111,12 @@ export default function App() {
       case 'chat':
         return chat(screen.edit)
 
-      case 'review':
-        return (
-          <ReviewScreen
-            state={state}
-            onToggleHidden={(id) => setState((s) => ({ ...s, hidden: { ...s.hidden, [id]: !s.hidden[id] } }))}
-            onEdit={(id) => setScreen({ name: 'chat', edit: id })}
-            onRetake={(id) => {
-              if (!window.confirm(`Clear your answers for "${LEVEL_BY_ID[id].title}" and take it again?`)) return
-              setState((s) => {
-                const answers = { ...s.answers }
-                for (const q of questionsForLevel(id)) delete answers[q.id]
-                return { ...s, answers }
-              })
-              setScreen({ name: 'chat', edit: id })
-            }}
-            onDone={() => setScreen({ name: 'profile' })}
-            onChat={() => setScreen({ name: 'chat' })}
-          />
-        )
-
       case 'profile':
         return (
           <ProfileScreen
             state={state}
             onTheme={(theme) => setState((s) => ({ ...s, theme }))}
-            onReview={() => setScreen({ name: 'review' })}
+            onReview={openReview}
             onChat={() => setScreen({ name: 'chat' })}
           />
         )
@@ -145,7 +134,7 @@ export default function App() {
               setState(shared)
               setShared(null)
               clearHash()
-              setScreen({ name: 'review' })
+              openReview()
             }}
             onMakeOwn={() => {
               setShared(null)
@@ -175,11 +164,11 @@ export default function App() {
           setState(emptyState())
           return true
         }}
-        onFinish={() => setScreen({ name: 'review' })}
+        onFinish={openReview}
         onOpenGuide={() => setScreen({ name: 'profile' })}
-        onReview={() => setScreen({ name: 'review' })}
+        onReview={openReview}
         onResearch={() => setResearch(true)}
-        onEditDone={() => setScreen({ name: 'review' })}
+        onEditDone={openReview}
       />
     )
   }
@@ -187,6 +176,31 @@ export default function App() {
   return (
     <>
       {page()}
+      {review && screen.name === 'chat' && (
+        <ReviewWindow
+          state={state}
+          onToggleHidden={(id) => setState((s) => ({ ...s, hidden: { ...s.hidden, [id]: !s.hidden[id] } }))}
+          onEdit={(id) => {
+            setReview(false)
+            setScreen({ name: 'chat', edit: id })
+          }}
+          onRetake={(id) => {
+            if (!window.confirm(`Clear your answers for "${LEVEL_BY_ID[id].title}" and take it again?`)) return
+            setState((s) => {
+              const answers = { ...s.answers }
+              for (const q of questionsForLevel(id)) delete answers[q.id]
+              return { ...s, answers }
+            })
+            setReview(false)
+            setScreen({ name: 'chat', edit: id })
+          }}
+          onDone={() => {
+            setReview(false)
+            setScreen({ name: 'profile' })
+          }}
+          onClose={() => setReview(false)}
+        />
+      )}
       {research && <ResearchWindow onClose={closeResearch} />}
     </>
   )
