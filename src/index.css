@@ -1,0 +1,293 @@
+@import 'tailwindcss';
+
+/* Brand colours come from the selected theme (data-theme on <html>). */
+@theme inline {
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+  --color-accent-100: var(--accent-100);
+  --color-accent-500: var(--accent-500);
+  --color-accent-700: var(--accent-700);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Apple Color Emoji',
+    'Segoe UI Emoji', sans-serif;
+}
+
+:root,
+[data-theme='lagoon'] {
+  --brand-50: #effcfa;
+  --brand-100: #d2f5ef;
+  --brand-200: #a6ebe0;
+  --brand-300: #6cd8ca;
+  --brand-500: #14a395;
+  --brand-600: #0d8479;
+  --brand-700: #0f6a62;
+  --brand-800: #11554f;
+  --brand-900: #123f3b;
+  --accent-100: #fff1d6;
+  --accent-500: #f5a524;
+  --accent-700: #8a4f03;
+}
+
+[data-theme='sunset'] {
+  --brand-50: #fff4ef;
+  --brand-100: #ffe3d6;
+  --brand-200: #ffc4ab;
+  --brand-300: #ff9b74;
+  --brand-500: #ea5a2e;
+  --brand-600: #cc451c;
+  --brand-700: #a83818;
+  --brand-800: #862f19;
+  --brand-900: #5e2414;
+  --accent-100: #e8f0ff;
+  --accent-500: #4c7cf0;
+  --accent-700: #2d4fad;
+}
+
+[data-theme='grape'] {
+  --brand-50: #f6f3ff;
+  --brand-100: #ebe4ff;
+  --brand-200: #d7cbff;
+  --brand-300: #b9a3ff;
+  --brand-500: #7c4dff;
+  --brand-600: #6a35ec;
+  --brand-700: #5827c9;
+  --brand-800: #4922a3;
+  --brand-900: #331a70;
+  --accent-100: #dcfaf0;
+  --accent-500: #14b88a;
+  --accent-700: #0b7457;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand-500);
+  outline-offset: 2px;
+}
+
+.sr-only-focusable:not(:focus) {
+  @apply sr-only;
+}
+
+@keyframes pop-in {
+  0% {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes float-up {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-24px);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-500) 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+
+.anim-pop {
+  animation: pop-in 0.28s ease-out both;
+}
+.anim-float {
+  animation: float-up 0.9s ease-out both;
+}
+.anim-pulse {
+  animation: pulse-ring 1.6s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Two-handle time range: two native range inputs stacked on one track. */
+.range-dual {
+  position: relative;
+  height: 2.75rem;
+}
+.range-dual input[type='range'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  background: transparent;
+  pointer-events: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.range-dual input[type='range']::-webkit-slider-thumb {
+  pointer-events: auto;
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: white;
+  border: 3px solid var(--brand-600);
+  cursor: grab;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+.range-dual input[type='range']::-moz-range-thumb {
+  pointer-events: auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: white;
+  border: 3px solid var(--brand-600);
+  cursor: grab;
+}
+.range-dual input[type='range']::-webkit-slider-runnable-track {
+  height: 2.75rem;
+  background: transparent;
+  display: flex;
+  align-items: center;
+}
+.range-dual input[type='range']::-webkit-slider-thumb {
+  margin-top: 0;
+}
+
+/* The profile document: compact, print-friendly typography. */
+.profile-doc {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.profile-columns {
+  column-gap: 12px;
+}
+@media (min-width: 640px) {
+  .profile-columns {
+    column-count: 2;
+  }
+}
+.profile-columns > * {
+  break-inside: avoid;
+  margin-bottom: 10px;
+}
+
+/* Compact one-page layout, used for PDF printing and the PNG image. */
+.compact {
+  font-size: 10.5px;
+  line-height: 1.32;
+  padding: 16px !important;
+}
+.compact .profile-columns {
+  column-count: 3;
+  column-gap: 8px;
+}
+.compact .profile-columns > * {
+  margin-bottom: 6px;
+}
+.compact .card {
+  padding: 7px 8px;
+}
+.compact .card h3 {
+  margin-bottom: 4px;
+}
+.compact .spectrum {
+  margin-bottom: 4px;
+}
+.compact .chips {
+  display: inline;
+}
+.compact .chip {
+  display: inline;
+  border: 0;
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+.compact .chip-icon {
+  display: none;
+}
+.compact .chip:not(:last-child)::after {
+  content: ', ';
+}
+.compact .tips {
+  padding: 8px 10px;
+}
+.compact .tips ol {
+  grid-template-columns: 1fr 1fr;
+  gap: 3px 14px;
+}
+/* The band label already says which end; drop the pole captions to save space. */
+.compact .spectrum-poles {
+  display: none;
+}
+.compact .spectrum > div:nth-child(2) {
+  margin-bottom: 0;
+}
+
+.export-mode {
+  width: 760px !important;
+  max-width: none !important;
+}
+.print-measure {
+  width: 718px !important;
+  max-width: none !important;
+}
+
+@page {
+  size: auto;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body {
+    background: white !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .profile-shell {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+  .profile-doc {
+    width: 718px !important;
+    max-width: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    zoom: var(--print-zoom, 1);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .profile-doc a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
