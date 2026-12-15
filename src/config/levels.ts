@@ -5,7 +5,7 @@ export interface Level {
   number: number
   /** Plain section name, used on the profile card. */
   title: string
-  /** Fun level name, used on the level map and badge. */
+  /** Fun level name, used in the chat's level markers and badges. */
   funName: string
   /** Lucide icon name, mapped in components/Icons.tsx. */
   icon: string

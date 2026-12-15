@@ -23,10 +23,13 @@ export function writeOwnText(a: Answer | undefined): string | undefined {
   return t ? a!.text : undefined
 }
 
-/** Short reply wording for each of a slider's five stops, as used in the chat. */
+/** Labels for a slider's five stops, as quick-reply chips under Pip's "A or B?" message. */
+export const SLIDER_CHIPS = ['Totally A', 'Mostly A', 'A bit of both', 'Mostly B', 'Totally B'] as const
+
+/** A slider answer as the person's chat reply, e.g. "Mostly: I'd rather finish one thing first". */
 export function sliderReply(q: { left: string; right: string }, stop: number): string {
-  if (stop === 2) return 'Both, depends on the day'
-  const strength = stop === 0 || stop === 4 ? 'Very much' : 'A bit more'
+  if (stop === 2) return 'A bit of both, depends on the day'
+  const strength = stop === 0 || stop === 4 ? 'Totally' : 'Mostly'
   return `${strength}: ${stop < 2 ? q.left : q.right}`
 }
 

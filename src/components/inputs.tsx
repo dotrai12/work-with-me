@@ -15,7 +15,6 @@ import type {
   SliderQuestion,
   ThisOrThatQuestion,
 } from '../config/types'
-import { formatHour, formatRange } from '../lib/time'
 import { Button, prefersReducedMotion } from './ui'
 import { Y2KIcon } from './Y2KIcon'
 
@@ -288,59 +287,6 @@ export function RankInput({ q, answer, onChange }: { q: RankQuestion; answer?: A
           </ol>
         </SortableContext>
       </DndContext>
-    </div>
-  )
-}
-
-export function TimeRangeInput({
-  value,
-  onChange,
-  label,
-}: {
-  value: [number, number]
-  onChange: (v: [number, number]) => void
-  label: string
-}) {
-  const [start, end] = value
-  const pct = (h: number) => `${(h / 24) * 100}%`
-  return (
-    <div>
-      <p className="mb-2 text-center text-2xl font-bold text-brand-800" aria-live="polite">
-        {formatRange(value)}
-      </p>
-      <div className="range-dual">
-        <div className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-slate-200" aria-hidden="true" />
-        <div
-          className="absolute top-1/2 h-2 -translate-y-1/2 rounded-full bg-brand-500"
-          style={{ left: pct(start), width: `calc(${pct(end)} - ${pct(start)})` }}
-          aria-hidden="true"
-        />
-        <input
-          type="range"
-          min={0}
-          max={24}
-          step={0.5}
-          value={start}
-          aria-label={`${label}: start time`}
-          aria-valuetext={formatHour(start)}
-          onChange={(e) => onChange([Math.min(Number(e.target.value), end - 0.5), end])}
-        />
-        <input
-          type="range"
-          min={0}
-          max={24}
-          step={0.5}
-          value={end}
-          aria-label={`${label}: end time`}
-          aria-valuetext={end === 24 ? '24:00' : formatHour(end)}
-          onChange={(e) => onChange([start, Math.max(Number(e.target.value), start + 0.5)])}
-        />
-      </div>
-      <div className="mt-1 flex justify-between text-xs text-slate-500" aria-hidden="true">
-        {[0, 6, 12, 18, 24].map((h) => (
-          <span key={h}>{h === 24 ? '24:00' : formatHour(h)}</span>
-        ))}
-      </div>
     </div>
   )
 }

@@ -282,15 +282,222 @@ h1 {
 }
 .chat-winbtn {
   display: inline-flex;
-  width: 20px;
-  height: 18px;
+  width: 24px;
+  height: 22px;
   align-items: center;
   justify-content: center;
   border-radius: 4px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
+  color: #fff;
   background: linear-gradient(180deg, rgb(255 255 255 / 0.45), rgb(255 255 255 / 0.12));
   border: 1px solid rgb(255 255 255 / 0.6);
+}
+button.chat-winbtn:hover {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.3));
+}
+button.chat-winbtn:last-child:hover {
+  background: linear-gradient(180deg, #ff8fa3, #e0245e);
+}
+button.chat-winbtn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+.chat-window.is-maximized {
+  border-radius: 0;
+  border: 0;
+}
+
+/* A minimised window becomes a tab on a strip along the bottom of the screen. */
+.chat-taskbar,
+.txt-taskbar {
+  position: fixed;
+  bottom: 12px;
+  z-index: 40;
+}
+.chat-taskbar {
+  left: 12px;
+}
+.txt-taskbar {
+  right: 12px;
+}
+.chat-taskbar-tab {
+  display: inline-flex;
+  max-width: min(320px, calc(100vw - 24px));
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.35);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.38), transparent 55%),
+    linear-gradient(90deg, var(--brand-800), var(--brand-600) 55%, var(--accent-500));
+  border: 2px solid #fff;
+  box-shadow:
+    0 0 0 1px #b9c1da,
+    0 10px 24px -10px rgb(70 50 160 / 0.5);
+}
+.chat-taskbar-tab:hover {
+  filter: brightness(1.08);
+}
+
+/* A closed chat leaves a desktop icon to open it again. */
+.chat-desktop-icon {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e1b3a;
+}
+.chat-desktop-icon:hover,
+.chat-desktop-icon:focus-visible {
+  background: rgb(255 255 255 / 0.6);
+  box-shadow: inset 0 0 0 1px var(--brand-200);
+}
+
+/* "— Level 3 of 11 · Deep Dive —": a centred marker as a new level starts. */
+.chat-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand-700);
+}
+.chat-divider::before,
+.chat-divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1.5px dashed var(--brand-300);
+}
+.chat-divider > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand-100) 70%, white);
+  border: 1px solid var(--brand-200);
+}
+
+/* The badge a level earns as it ends. */
+.chat-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 28rem;
+  margin: 8px auto 14px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--accent-100), color-mix(in srgb, var(--brand-100) 70%, white));
+  border: 1.5px solid color-mix(in srgb, var(--accent-500) 55%, white);
+  box-shadow: 0 6px 16px -10px rgb(70 50 160 / 0.45);
+}
+.chat-badge-orb {
+  display: inline-flex;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: #fff;
+  background-color: var(--brand-600);
+  border: 3px solid var(--accent-500);
+}
+
+/* "About the research" as a plain .txt file in a pop-up window. */
+.txt-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(30 27 58 / 0.25);
+}
+.txt-backdrop.is-maximized {
+  padding: 0;
+}
+.txt-window {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 760px;
+  height: min(86dvh, 820px);
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff;
+  border: 2px solid #fff;
+  box-shadow:
+    0 0 0 1px #b9c1da,
+    0 24px 50px -18px rgb(30 27 58 / 0.55);
+}
+.txt-window.is-maximized {
+  max-width: none;
+  height: 100dvh;
+  border-radius: 0;
+  border: 0;
+}
+.txt-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 6px;
+  padding: 14px 16px 24px;
+  border: 1px solid #b9c1da;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.08);
+  font-family: 'Lucida Console', Monaco, 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #1e1b3a;
+  white-space: normal;
+  scrollbar-color: var(--brand-300) var(--brand-50);
+}
+.txt-body:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: -2px;
+}
+.txt-body p,
+.txt-body section {
+  margin-bottom: 1em;
+}
+.txt-heading {
+  margin: 1.6em 0 0.8em;
+  font: inherit;
+  font-weight: 700;
+  white-space: pre-wrap;
+  background: none;
+  color: inherit;
+}
+.txt-body > .txt-heading:first-child {
+  margin-top: 0;
+}
+.txt-subheading {
+  font: inherit;
+  font-weight: 700;
+}
+.txt-refs li {
+  margin-bottom: 0.5em;
+}
+.txt-body a {
+  color: var(--brand-800);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
 }
 .chat-toolbar {
   background: linear-gradient(180deg, #ffffff, color-mix(in srgb, var(--brand-100) 60%, white));
@@ -360,11 +567,18 @@ h1 {
   font-weight: inherit;
 }
 .chat-replies {
-  margin: 0 0 12px 36px;
+  margin: 0 0 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.chat-replies > .chat-card {
+  width: 100%;
+  max-width: 28rem;
 }
 .chat-hint {
   margin-bottom: 6px;
-  text-align: right;
+  text-align: center;
   font-size: 11px;
   font-weight: 600;
   color: var(--accent-700);
@@ -409,21 +623,36 @@ h1 {
   background: var(--accent-100);
   color: var(--accent-700);
 }
-.chat-meter {
-  display: inline-flex;
-  gap: 2px;
-  margin-right: 6px;
-  vertical-align: middle;
-}
-.chat-meter i {
-  width: 6px;
-  height: 6px;
+.chat-reply.is-chip {
+  min-height: 40px;
+  padding: 6px 16px;
   border-radius: 999px;
-  background: #d5d9e6;
 }
-.chat-meter i.on {
+.chat-reply.is-chip > span {
+  text-align: center;
+}
+/* "A  I'd rather finish one thing…" / "B  I like having a few things on the go", inside Pip's message. */
+.chat-pole {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 6px;
+}
+.chat-pole > b {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
   background: var(--brand-600);
-  box-shadow: 0 0 0 1.5px var(--brand-200);
+}
+.chat-pole + .chat-pole > b {
+  background: var(--accent-500);
 }
 .chat-card {
   padding: 12px;
@@ -494,11 +723,6 @@ h1 {
   text-shadow: none;
   box-shadow: none;
   cursor: not-allowed;
-}
-.chat-skip {
-  color: var(--brand-800);
-  background-image: linear-gradient(180deg, #ffffff 0%, #eef0f7 48%, #dde2ee 52%, #f3f5fa 100%);
-  border: 1px solid #b8c0d6;
 }
 .chat-bubble-note {
   background: #fff;
@@ -670,51 +894,6 @@ h1 {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* Two-handle time range: two native range inputs stacked on one track. */
-.range-dual {
-  position: relative;
-  height: 2.75rem;
-}
-.range-dual input[type='range'] {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  margin: 0;
-  background: transparent;
-  pointer-events: none;
-  appearance: none;
-  -webkit-appearance: none;
-}
-.range-dual input[type='range']::-webkit-slider-thumb {
-  pointer-events: auto;
-  -webkit-appearance: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 9999px;
-  background: white;
-  border: 3px solid var(--brand-600);
-  cursor: grab;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
-}
-.range-dual input[type='range']::-moz-range-thumb {
-  pointer-events: auto;
-  width: 22px;
-  height: 22px;
-  border-radius: 9999px;
-  background: white;
-  border: 3px solid var(--brand-600);
-  cursor: grab;
-}
-.range-dual input[type='range']::-webkit-slider-runnable-track {
-  height: 2.75rem;
-  background: transparent;
-  display: flex;
-  align-items: center;
-}
-.range-dual input[type='range']::-webkit-slider-thumb {
-  margin-top: 0;
 }
 
 /* The profile document: compact, print-friendly typography. */

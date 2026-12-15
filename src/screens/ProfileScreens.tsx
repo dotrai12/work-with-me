@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Copy, Download, FileText, Image, Link2, Map as MapIcon, Palette, Pencil, Trophy } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Copy, Download, FileText, Image, Link2, MessageCircle, Palette, Pencil, Trophy } from 'lucide-react'
 import { useMemo, useRef, useState, type RefObject } from 'react'
 import { ETHICS_NOTE } from '../config/levels'
 import type { AppState, CardId, ThemeId } from '../config/types'
@@ -44,22 +44,22 @@ export function ReviewScreen({
   onEdit,
   onRetake,
   onDone,
-  onMap,
+  onChat,
 }: {
   state: AppState
   onToggleHidden: (id: CardId) => void
   onEdit: (id: CardId) => void
   onRetake: (id: CardId) => void
   onDone: () => void
-  onMap: () => void
+  onChat: () => void
 }) {
   const model = useMemo(() => buildProfile(state, { includeHidden: true }), [state])
   const controls: CardControls = { onToggleHidden, onEdit, onRetake }
   return (
     <div className="profile-shell mx-auto max-w-4xl px-3 py-6 sm:px-6">
       <div className="no-print mb-5 px-2">
-        <Button variant="ghost" className="-ml-3 px-3" onClick={onMap}>
-          <MapIcon size={18} aria-hidden="true" /> Level map
+        <Button variant="ghost" className="-ml-3 px-3" onClick={onChat}>
+          <MessageCircle size={18} aria-hidden="true" /> Back to the chat
         </Button>
         <ScreenHeading className="mt-2 text-2xl font-extrabold">Review your profile</ScreenHeading>
         <p className="mt-1 max-w-2xl text-slate-600">
@@ -129,17 +129,17 @@ export function ProfileScreen({
   state,
   onTheme,
   onReview,
-  onMap,
+  onChat,
 }: {
   state: AppState
   onTheme: (t: ThemeId) => void
   onReview: () => void
-  onMap: () => void
+  onChat: () => void
 }) {
   const docRef = useRef<HTMLDivElement>(null)
   const { show, node } = useToast()
   const model = useMemo(() => buildProfile(state), [state])
-  const { xp, badges } = computeXp(state.answers, state.completedLevels)
+  const { badges } = computeXp(state.answers, state.completedLevels)
 
   const share = async () => {
     const url = shareUrl(state)
@@ -162,14 +162,14 @@ export function ProfileScreen({
           <Button variant="ghost" className="-ml-3 px-3" onClick={onReview}>
             <ArrowLeft size={18} aria-hidden="true" /> Review
           </Button>
-          <Button variant="ghost" onClick={onMap}>
-            <MapIcon size={18} aria-hidden="true" /> Level map
+          <Button variant="ghost" onClick={onChat}>
+            <MessageCircle size={18} aria-hidden="true" /> Chat with Pip
           </Button>
         </div>
         <div className="flex items-center gap-3 rounded-2xl bg-accent-100 p-4">
           <Trophy className="shrink-0 text-accent-700" size={28} aria-hidden="true" />
           <ScreenHeading className="text-lg font-bold text-slate-900">
-            You earned {xp} XP and {badges} badge{badges === 1 ? '' : 's'}. Your guide is ready!
+            You earned {badges} badge{badges === 1 ? '' : 's'}. Your guide is ready!
           </ScreenHeading>
         </div>
         <div className="flex flex-wrap items-center gap-2">

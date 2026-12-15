@@ -93,6 +93,9 @@ export interface RankQuestion extends BaseQuestion {
 export interface TimeRangeQuestion extends BaseQuestion {
   type: 'timerange'
   defaultRange: [number, number]
+  /** The chat asks for the two times one at a time: these are Pip's two questions. */
+  startPrompt: string
+  endPrompt: string
 }
 
 export interface ShortTextQuestion extends BaseQuestion {

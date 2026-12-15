@@ -204,6 +204,8 @@ export const QUESTIONS: Question[] = [
     level: 'energy',
     type: 'timerange',
     prompt: 'My best hours for deep work:',
+    startPrompt: 'When do your best hours for deep work start? Add AM or PM, e.g. 9 AM',
+    endPrompt: 'And when do they end? e.g. 12 PM',
     defaultRange: [9, 12],
     tag: { key: 'focusHours', label: 'Focus hours' },
     allowFreeText: true,

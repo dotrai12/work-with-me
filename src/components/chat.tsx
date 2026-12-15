@@ -8,7 +8,52 @@ import { Y2KIcon } from './Y2KIcon'
 /** The chat partner who guides people through the app. */
 export const BOT = 'Pip'
 
-/** The messenger window every chat screen sits in: title bar, toolbar, conversation and footer. */
+/** The three title-bar buttons of a Y2K window: minimise, maximise (or restore) and close. */
+export function WindowButtons({
+  name,
+  maximized,
+  onMinimize,
+  onMaximize,
+  onClose,
+}: {
+  name: string
+  maximized?: boolean
+  onMinimize?: () => void
+  onMaximize?: () => void
+  onClose: () => void
+}) {
+  return (
+    <span className="ml-auto flex shrink-0 gap-1">
+      {onMinimize && (
+        <button type="button" className="chat-winbtn" aria-label={`Minimise ${name}`} title="Minimise" onClick={onMinimize}>
+          –
+        </button>
+      )}
+      {onMaximize && (
+        <button
+          type="button"
+          className="chat-winbtn"
+          aria-label={maximized ? `Restore ${name} to normal size` : `Maximise ${name}`}
+          title={maximized ? 'Restore' : 'Maximise'}
+          onClick={onMaximize}
+        >
+          {maximized ? '❐' : '▢'}
+        </button>
+      )}
+      <button type="button" className="chat-winbtn" aria-label={`Close ${name}`} title="Close" onClick={onClose}>
+        ✕
+      </button>
+    </span>
+  )
+}
+
+type WindowMode = 'normal' | 'maximized' | 'minimized' | 'closed'
+
+/**
+ * The messenger window every chat screen sits in: title bar, toolbar, conversation and footer.
+ * Its title-bar buttons work: minimise drops it to a taskbar tab, maximise fills the screen, and close
+ * leaves a desktop icon to open it again. The chat stays mounted throughout, so nothing is lost.
+ */
 export function ChatShell({
   subtitle,
   toolbar,
@@ -22,30 +67,70 @@ export function ChatShell({
   children: ReactNode
   footer: ReactNode
 }) {
+  const [mode, setMode] = useState<WindowMode>('normal')
+  const hidden = mode === 'minimized' || mode === 'closed'
+  const max = mode === 'maximized'
+  const restore = () => {
+    playSound('open')
+    setMode('normal')
+  }
   return (
-    <div className="flex h-dvh items-center justify-center sm:p-4 lg:p-8">
-      <div className="chat-window flex h-full max-h-[960px] w-full max-w-2xl min-h-0 flex-col lg:max-w-3xl">
-        <div className="chat-titlebar flex h-9 shrink-0 items-center gap-2 px-3 text-sm font-bold text-white">
-          <Y2KIcon name="Smile" size={22} tone="silver" className="rounded-full!" />
-          <span className="truncate">
-            {BOT} &lt;3 <span className="font-normal opacity-90">· {subtitle}</span>
-          </span>
-          <span className="ml-auto flex gap-1" aria-hidden="true">
-            <span className="chat-winbtn">–</span>
-            <span className="chat-winbtn">▢</span>
-            <span className="chat-winbtn">✕</span>
-          </span>
+    <>
+      <div className={`flex h-dvh items-center justify-center ${max ? '' : 'sm:p-4 lg:p-8'}`} hidden={hidden}>
+        <div className={`chat-window flex h-full w-full min-h-0 flex-col ${max ? 'is-maximized' : 'max-h-[960px] max-w-2xl lg:max-w-3xl'}`}>
+          <div className="chat-titlebar flex h-9 shrink-0 items-center gap-2 px-3 text-sm font-bold text-white" onDoubleClick={() => setMode(max ? 'normal' : 'maximized')}>
+            <Y2KIcon name="Smile" size={22} tone="silver" className="rounded-full!" />
+            <span className="truncate">
+              {BOT} &lt;3 <span className="font-normal opacity-90">· {subtitle}</span>
+            </span>
+            <WindowButtons
+              name={`the chat with ${BOT}`}
+              maximized={max}
+              onMinimize={() => setMode('minimized')}
+              onMaximize={() => setMode(max ? 'normal' : 'maximized')}
+              onClose={() => setMode('closed')}
+            />
+          </div>
+          <div className="chat-toolbar flex shrink-0 items-center gap-1 px-2 py-1">
+            {toolbar}
+            <SoundToggle />
+          </div>
+          <div
+            ref={logRef}
+            role="log"
+            aria-live="polite"
+            className="chat-log relative min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4"
+            aria-label={`Chat with ${BOT}`}
+          >
+            {children}
+          </div>
+          {footer}
         </div>
-        <div className="chat-toolbar flex shrink-0 items-center gap-1 px-2 py-1">
-          {toolbar}
-          <SoundToggle />
-        </div>
-        <div ref={logRef} className="chat-log relative min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4" aria-label={`Chat with ${BOT}`}>
-          {children}
-        </div>
-        {footer}
       </div>
-    </div>
+
+      {mode === 'minimized' && (
+        <div className="chat-taskbar">
+          <button type="button" className="chat-taskbar-tab" onClick={restore} aria-label={`Restore the chat with ${BOT}`}>
+            <Y2KIcon name="Smile" size={20} tone="brand" className="rounded-full!" />
+            <span className="truncate">
+              {BOT} &lt;3 · {subtitle}
+            </span>
+          </button>
+        </div>
+      )}
+
+      {mode === 'closed' && (
+        <div className="flex min-h-dvh flex-col items-center justify-center gap-3 px-4 text-center">
+          <button type="button" className="chat-desktop-icon" onClick={restore}>
+            <Y2KIcon name="Smile" size={56} tone="brand" className="rounded-full!" />
+            <span>{BOT} &lt;3</span>
+          </button>
+          <p className="max-w-xs text-sm text-slate-600">
+            {BOT} is offline. Your answers are saved: click the icon to pick up where you left off.
+          </p>
+        </div>
+      )}
+    </>
   )
 }
 
@@ -146,8 +231,11 @@ export function ReplyButton({
   onSelect,
   children,
   role = 'radio',
+  chip,
 }: {
   icon?: string
+  /** A short quick-reply pill, for rows of brief answers. */
+  chip?: boolean
   selected: boolean
   onSelect: () => void
   children: ReactNode
@@ -163,7 +251,7 @@ export function ReplyButton({
         if (role === 'radio') playSound('tap')
         onSelect()
       }}
-      className={`chat-reply ${selected ? 'is-selected' : ''}`}
+      className={`chat-reply ${chip ? 'is-chip' : ''} ${selected ? 'is-selected' : ''}`}
     >
       {icon && <Y2KIcon name={icon} size={26} />}
       <span className="flex-1 text-left">{children}</span>

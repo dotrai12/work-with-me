@@ -5,7 +5,6 @@ import {
   MessageCircle,
   PartyPopper,
   Shield,
-  Star,
   Shuffle,
   Target,
   TrendingUp,
@@ -82,28 +81,6 @@ export function ScreenHeading({
     <Tag ref={ref} tabIndex={-1} className={`outline-none ${className}`}>
       {children}
     </Tag>
-  )
-}
-
-export function XpCounter({ xp }: { xp: number }) {
-  const prev = useRef(xp)
-  const [gain, setGain] = useState<{ amount: number; id: number } | null>(null)
-  useEffect(() => {
-    if (xp > prev.current) setGain({ amount: xp - prev.current, id: Date.now() })
-    prev.current = xp
-  }, [xp])
-  return (
-    <div className="relative inline-flex shrink-0 items-center gap-1 whitespace-nowrap y2k-holo rounded-full bg-accent-100 px-3 py-1 text-xs font-bold text-accent-700">
-      <Star size={13} fill="currentColor" aria-hidden="true" />
-      <span>
-        {xp} <span className="font-semibold">XP</span>
-      </span>
-      {gain && (
-        <span key={gain.id} className="anim-float pointer-events-none absolute -top-3 right-1 text-xs font-bold text-accent-700" aria-hidden="true">
-          +{gain.amount}
-        </span>
-      )}
-    </div>
   )
 }
 
