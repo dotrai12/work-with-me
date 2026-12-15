@@ -4,6 +4,7 @@ import { ETHICS_NOTE } from '../config/levels'
 import type { CardId } from '../config/types'
 import type { CardModel, DimensionRow, ProfileModel } from '../lib/profile'
 import { Avatar, LevelIcon } from './ui'
+import { Y2KIcon } from './Y2KIcon'
 
 export interface CardControls {
   onToggleHidden: (id: CardId) => void
@@ -52,11 +53,7 @@ function Chips({ items }: { items: { label: string; icon?: string }[] }) {
     <span className="chips inline-flex flex-wrap gap-1 align-middle">
       {items.map((it, i) => (
         <span key={i} className="chip inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-50 px-2 py-0.5 text-[11px] text-slate-800">
-          {it.icon && (
-            <span className="chip-icon" aria-hidden="true">
-              {it.icon}
-            </span>
-          )}
+          {it.icon && <Y2KIcon name={it.icon} size={16} className="chip-icon" />}
           <span className="whitespace-pre-wrap">{it.label}</span>
         </span>
       ))}
@@ -247,9 +244,7 @@ export const ProfileDocument = forwardRef<HTMLDivElement, Props>(function Profil
               <div className="mb-1.5 flex flex-wrap gap-2" aria-label="Hobbies">
                 {f.hobbies.map((h) => (
                   <span key={h.label} className="inline-flex flex-col items-center text-[10px] text-slate-700">
-                    <span className="text-xl" aria-hidden="true">
-                      {h.icon}
-                    </span>
+                    <Y2KIcon name={h.icon} size={30} className="mb-0.5" />
                     {h.label}
                   </span>
                 ))}

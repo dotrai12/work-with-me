@@ -1,7 +1,7 @@
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { ChevronDown, ChevronUp, GripVertical, Timer, TimerOff } from 'lucide-react'
+import { Check, ChevronDown, ChevronUp, GripVertical, Timer, TimerOff } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { SLIDER_STOP_LABELS } from '../config/questions'
 import type {
@@ -17,6 +17,7 @@ import type {
 } from '../config/types'
 import { formatHour, formatRange } from '../lib/time'
 import { Button, prefersReducedMotion } from './ui'
+import { Y2KIcon } from './Y2KIcon'
 
 type Change = (patch: Partial<Answer>, opts?: { advance?: boolean; openText?: boolean }) => void
 
@@ -47,11 +48,7 @@ function OptionCard({
           : 'border-slate-200 bg-white hover:border-brand-300 hover:bg-brand-50/50'
       }`}
     >
-      {option.icon && (
-        <span className={`${large ? 'text-4xl' : 'text-2xl'} leading-none`} aria-hidden="true">
-          {option.icon}
-        </span>
-      )}
+      <Y2KIcon name={option.icon} size={large ? 56 : 36} />
       <span className={`flex-1 font-medium text-slate-800 ${large ? 'text-base' : 'text-[15px]'}`}>{option.label}</span>
       {!large && (
         <span
@@ -60,7 +57,7 @@ function OptionCard({
             selected ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 text-transparent'
           }`}
         >
-          ✓
+          <Check size={14} strokeWidth={3.5} />
         </span>
       )}
     </button>
@@ -193,9 +190,9 @@ export function MultiInput({ q, answer, onChange }: { q: MultiQuestion; answer?:
                     : 'border-slate-200 bg-white text-slate-800 hover:border-brand-300'
               }`}
             >
-              {opt.icon && <span aria-hidden="true">{opt.icon}</span>}
+              <Y2KIcon name={opt.icon} size={24} />
               {opt.label}
-              {on && <span aria-hidden="true">✓</span>}
+              {on && <Check size={16} strokeWidth={3} aria-hidden="true" />}
             </button>
           )
         })}
@@ -243,9 +240,7 @@ function SortableRow({
       >
         {index + 1}
       </span>
-      <span className="text-xl" aria-hidden="true">
-        {option.icon}
-      </span>
+      <Y2KIcon name={option.icon} size={30} />
       <span className="flex-1 text-[15px] font-medium">{option.label}</span>
       <button
         type="button"
@@ -445,9 +440,7 @@ export function QuickfireInput({ q, answer, onChange }: { q: QuickfireQuestion; 
               <li key={i} className="rounded-xl border border-slate-200 bg-white p-3 text-center text-sm">
                 {opt ? (
                   <>
-                    <span className="text-2xl" aria-hidden="true">
-                      {opt.icon}
-                    </span>
+                    <Y2KIcon name={opt.icon} size={36} className="mx-auto mb-1" />
                     <div className="font-semibold">{opt.label}</div>
                   </>
                 ) : (

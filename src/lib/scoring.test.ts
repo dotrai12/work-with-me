@@ -5,7 +5,9 @@ import { QUESTIONS } from '../config/questions'
 import type { Answers, AppState, DimensionCode, Question } from '../config/types'
 import { buildProfile } from './profile'
 import { bandFor, scoreDimensions, strongestDimensions, topTips, workStyleLine } from './scoring'
-import { decodeShare, emptyState, encodeShare, shareablePayload } from './state'
+import { decodeShare, emptyState, encodeShare, sanitize, shareablePayload } from './state'
+import { Y2K_ICONS } from '../components/Y2KIcon'
+import { AVATAR_ICONS } from '../config/avatars'
 import { computeXp } from './xp'
 
 const sum = (w?: Partial<Record<DimensionCode, number>>) => Object.values(w ?? {}).reduce((s, x) => s + (x ?? 0), 0)
@@ -67,6 +69,29 @@ describe('config', () => {
           }
     }
     expect([...fed].sort()).toEqual(DIMENSIONS.map((d) => d.code).sort())
+  })
+
+  it('uses only known Y2K icon names, no emoji', () => {
+    const icons: string[] = []
+    JSON.stringify(QUESTIONS, (k, v) => {
+      if (k === 'icon' && typeof v === 'string') icons.push(v)
+      return v
+    })
+    expect(icons.length).toBeGreaterThan(100)
+    expect(icons.filter((i) => !Y2K_ICONS[i])).toEqual([])
+    expect(AVATAR_ICONS.filter((a) => !Y2K_ICONS[a.name])).toEqual([])
+  })
+})
+
+describe('avatars', () => {
+  it('turns an old emoji avatar into the nearest icon', () => {
+    const old = { ...emptyState(), about: { ...emptyState().about, avatar: { kind: 'emoji', value: '🦊' } } }
+    expect(sanitize(old)?.about.avatar).toEqual({ kind: 'icon', value: 'Rabbit' })
+  })
+
+  it('rejects unknown icon names', () => {
+    const bad = { ...emptyState(), about: { ...emptyState().about, avatar: { kind: 'icon', value: 'NotAnIcon' } } }
+    expect(sanitize(bad)?.about.avatar).toEqual({ kind: 'initials', value: '' })
   })
 })
 

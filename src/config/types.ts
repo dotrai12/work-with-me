@@ -137,7 +137,8 @@ export interface Answer {
 export type Answers = Record<string, Answer>
 
 export interface Avatar {
-  kind: 'initials' | 'emoji'
+  /** 'icon' holds a Lucide icon name from config/avatars.ts. */
+  kind: 'initials' | 'icon'
   value: string
 }
 

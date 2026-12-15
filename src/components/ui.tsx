@@ -5,6 +5,7 @@ import {
   MessageCircle,
   PartyPopper,
   Shield,
+  Star,
   Shuffle,
   Target,
   TrendingUp,
@@ -14,6 +15,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { Y2KIcon } from './Y2KIcon'
 
 export const LEVEL_ICONS: Record<string, LucideIcon> = {
   Target,
@@ -39,8 +41,8 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'subtle'
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    'bg-brand-600 text-white hover:bg-brand-700 shadow-sm disabled:bg-slate-300 disabled:text-slate-600 disabled:shadow-none',
-  secondary: 'bg-white text-brand-800 border border-brand-200 hover:bg-brand-50 disabled:text-slate-400',
+    'y2k-gloss bg-brand-600 text-white disabled:bg-slate-300 disabled:text-slate-600',
+  secondary: 'y2k-chrome bg-white text-brand-800 border disabled:text-slate-400',
   ghost: 'text-slate-700 hover:bg-slate-100 disabled:text-slate-400',
   subtle: 'bg-brand-50 text-brand-800 hover:bg-brand-100',
 }
@@ -91,8 +93,8 @@ export function XpCounter({ xp }: { xp: number }) {
     prev.current = xp
   }, [xp])
   return (
-    <div className="relative inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-accent-100 px-3 py-1 text-xs font-bold text-accent-700">
-      <span aria-hidden="true">★</span>
+    <div className="relative inline-flex shrink-0 items-center gap-1 whitespace-nowrap y2k-holo rounded-full bg-accent-100 px-3 py-1 text-xs font-bold text-accent-700">
+      <Star size={13} fill="currentColor" aria-hidden="true" />
       <span>
         {xp} <span className="font-semibold">XP</span>
       </span>
@@ -115,9 +117,9 @@ export function ProgressBar({ value, max, label }: { value: number; max: number;
       aria-valuemax={max}
       aria-valuenow={value}
       aria-valuetext={`${value} of ${max}`}
-      className="h-2 w-full overflow-hidden rounded-full bg-slate-200"
+      className="h-2.5 w-full overflow-hidden rounded-full bg-white shadow-[inset_0_1px_2px_rgb(0_0_0/0.15)] ring-1 ring-slate-300"
     >
-      <div className="h-full rounded-full bg-brand-500 transition-all duration-300" style={{ width: `${pct}%` }} />
+      <div className="y2k-progress h-full rounded-full bg-brand-500 transition-all duration-300" style={{ width: `${pct}%` }} />
     </div>
   )
 }
@@ -143,23 +145,22 @@ export function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 }
 
-export function Avatar({ kind, value, name, size = 56 }: { kind: 'initials' | 'emoji'; value: string; name: string; size?: number }) {
+export function Avatar({ kind, value, name, size = 56 }: { kind: 'initials' | 'icon'; value: string; name: string; size?: number }) {
+  if (kind === 'icon') return <Y2KIcon name={value || 'Smile'} size={size} tone="brand" className="rounded-full!" />
   const initials =
-    kind === 'initials'
-      ? (value ||
-          name
-            .split(/\s+/)
-            .filter(Boolean)
-            .slice(0, 2)
-            .map((w) => w[0]?.toUpperCase())
-            .join('') ||
-          '?')
-      : value || '🙂'
+    value ||
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase())
+      .join('') ||
+    '?'
   return (
     <div
       aria-hidden="true"
       className="flex shrink-0 items-center justify-center rounded-full border-2 border-brand-600 bg-brand-100 font-bold text-brand-800"
-      style={{ width: size, height: size, fontSize: kind === 'emoji' ? size * 0.5 : size * 0.36 }}
+      style={{ width: size, height: size, fontSize: size * 0.36 }}
     >
       {initials}
     </div>

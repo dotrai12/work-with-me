@@ -13,9 +13,9 @@ import { computeXp } from '../lib/xp'
 export const appUrl = () => `${window.location.origin}${window.location.pathname}`
 
 const THEMES: { id: ThemeId; name: string; swatch: string }[] = [
-  { id: 'lagoon', name: 'Lagoon', swatch: '#0d8479' },
-  { id: 'sunset', name: 'Sunset', swatch: '#cc451c' },
-  { id: 'grape', name: 'Grape', swatch: '#6a35ec' },
+  { id: 'lagoon', name: 'Aqua', swatch: '#1667e0' },
+  { id: 'sunset', name: 'Bubblegum', swatch: '#c81f8f' },
+  { id: 'grape', name: 'Cyber', swatch: '#7130ea' },
 ]
 
 export function ThemePicker({ value, onChange }: { value: ThemeId; onChange: (t: ThemeId) => void }) {

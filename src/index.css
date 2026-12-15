@@ -14,54 +14,59 @@
   --color-accent-100: var(--accent-100);
   --color-accent-500: var(--accent-500);
   --color-accent-700: var(--accent-700);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Apple Color Emoji',
-    'Segoe UI Emoji', sans-serif;
+  /* Trebuchet and Verdana: the fonts of the turn-of-the-millennium web, already on the device (nothing is downloaded). */
+  --font-sans: 'Trebuchet MS', 'Lucida Grande', Verdana, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial,
+    'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
 }
 
+/* Y2K palettes. Theme ids stay the same so saved profiles and share links keep working. */
 :root,
 [data-theme='lagoon'] {
-  --brand-50: #effcfa;
-  --brand-100: #d2f5ef;
-  --brand-200: #a6ebe0;
-  --brand-300: #6cd8ca;
-  --brand-500: #14a395;
-  --brand-600: #0d8479;
-  --brand-700: #0f6a62;
-  --brand-800: #11554f;
-  --brand-900: #123f3b;
-  --accent-100: #fff1d6;
-  --accent-500: #f5a524;
-  --accent-700: #8a4f03;
+  /* Aqua: electric blue with hot pink */
+  --brand-50: #eef7ff;
+  --brand-100: #d9edff;
+  --brand-200: #b5dcff;
+  --brand-300: #7cc2ff;
+  --brand-500: #2f8cff;
+  --brand-600: #1667e0;
+  --brand-700: #1253b8;
+  --brand-800: #134592;
+  --brand-900: #142f63;
+  --accent-100: #ffe3f6;
+  --accent-500: #ff4fc3;
+  --accent-700: #a8106f;
 }
 
 [data-theme='sunset'] {
-  --brand-50: #fff4ef;
-  --brand-100: #ffe3d6;
-  --brand-200: #ffc4ab;
-  --brand-300: #ff9b74;
-  --brand-500: #ea5a2e;
-  --brand-600: #cc451c;
-  --brand-700: #a83818;
-  --brand-800: #862f19;
-  --brand-900: #5e2414;
-  --accent-100: #e8f0ff;
-  --accent-500: #4c7cf0;
-  --accent-700: #2d4fad;
+  /* Bubblegum: pink with cyan */
+  --brand-50: #fff0fa;
+  --brand-100: #ffdcf2;
+  --brand-200: #ffb8e6;
+  --brand-300: #ff86d2;
+  --brand-500: #f03ab2;
+  --brand-600: #c81f8f;
+  --brand-700: #a3197a;
+  --brand-800: #821a63;
+  --brand-900: #5c1446;
+  --accent-100: #dcfbff;
+  --accent-500: #18c8e8;
+  --accent-700: #0b6577;
 }
 
 [data-theme='grape'] {
-  --brand-50: #f6f3ff;
-  --brand-100: #ebe4ff;
-  --brand-200: #d7cbff;
-  --brand-300: #b9a3ff;
-  --brand-500: #7c4dff;
-  --brand-600: #6a35ec;
-  --brand-700: #5827c9;
-  --brand-800: #4922a3;
-  --brand-900: #331a70;
-  --accent-100: #dcfaf0;
-  --accent-500: #14b88a;
-  --accent-700: #0b7457;
+  /* Cyber: violet with lime */
+  --brand-50: #f5f0ff;
+  --brand-100: #ebe0ff;
+  --brand-200: #d6c2ff;
+  --brand-300: #b896ff;
+  --brand-500: #8f4dff;
+  --brand-600: #7130ea;
+  --brand-700: #5b21c4;
+  --brand-800: #4a1d9c;
+  --brand-900: #321468;
+  --accent-100: #effcd2;
+  --accent-500: #a3e635;
+  --accent-700: #4d6b0a;
 }
 
 html {
@@ -69,12 +74,478 @@ html {
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply text-slate-900 antialiased;
+  /* Iridescent Y2K backdrop: soft pink, baby blue, lavender and mint. */
+  background:
+    radial-gradient(circle at 12% 8%, #ffd3f3 0, transparent 38%),
+    radial-gradient(circle at 88% 18%, #c6efff 0, transparent 42%),
+    radial-gradient(circle at 70% 85%, #e0d2ff 0, transparent 45%),
+    radial-gradient(circle at 10% 90%, #d4ffef 0, transparent 40%),
+    linear-gradient(160deg, #f6f1ff, #ecf7ff 50%, #fff1fb);
+  background-attachment: fixed;
+  min-height: 100dvh;
+}
+
+/* A faint grid and scattered sparkles behind everything. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cg fill='%23ff7fd6' opacity='.55'%3E%3Cpath d='M40 20l3 11 11 3-11 3-3 11-3-11-11-3 11-3z'/%3E%3Cpath d='M250 210l2 7 7 2-7 2-2 7-2-7-7-2 7-2z'/%3E%3C/g%3E%3Cg fill='%2378b8ff' opacity='.6'%3E%3Cpath d='M300 60l2.5 9 9 2.5-9 2.5-2.5 9-2.5-9-9-2.5 9-2.5z'/%3E%3Cpath d='M110 280l3 11 11 3-11 3-3 11-3-11-11-3 11-3z'/%3E%3C/g%3E%3Cg fill='%23b28cff' opacity='.5'%3E%3Cpath d='M180 120l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(to right, rgb(120 110 200 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(120 110 200 / 0.07) 1px, transparent 1px);
+  background-size:
+    360px 360px,
+    32px 32px,
+    32px 32px;
+  mask-image: linear-gradient(to bottom, black, rgb(0 0 0 / 0.35));
+}
+
+/* Chrome headings in the theme's colours. Every stop is dark enough to read on the pastel backdrop. */
+h1 {
+  background-image: linear-gradient(180deg, var(--brand-900) 0%, var(--brand-800) 40%, var(--brand-600) 52%, var(--brand-900) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Glossy "aqua" pill for primary buttons. */
+.y2k-gloss {
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 0.3) 0%, rgb(255 255 255 / 0.03) 46%, transparent 50%),
+    linear-gradient(180deg, var(--brand-600), var(--brand-800));
+  border: 1px solid var(--brand-800);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    0 4px 14px -4px color-mix(in srgb, var(--brand-500) 70%, transparent);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.3);
+}
+.y2k-gloss:not(:disabled):hover {
+  filter: brightness(1.08) saturate(1.1);
+}
+.y2k-gloss:disabled {
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+/* Brushed-chrome pill for secondary buttons. */
+.y2k-chrome {
+  background-image: linear-gradient(180deg, #ffffff 0%, #eef0f7 48%, #dde2ee 52%, #f3f5fa 100%);
+  border-color: #b8c0d6;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 2px 6px -2px rgb(60 60 120 / 0.25);
+}
+.y2k-chrome:not(:disabled):hover {
+  background-image: linear-gradient(180deg, #ffffff 0%, var(--brand-50) 48%, var(--brand-100) 52%, #ffffff 100%);
+}
+
+/* Glassy app window with a gradient title bar, e.g. "deep_dive.exe". */
+.y2k-window {
+  position: relative;
+  border-radius: 1.25rem;
+  background: rgb(255 255 255 / 0.86);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 2px solid #fff;
+  box-shadow:
+    0 0 0 1px #b9c1da,
+    0 14px 34px -14px rgb(70 50 160 / 0.45);
+}
+.y2k-window::before {
+  content: attr(data-title) / '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: calc(1.25rem - 2px) calc(1.25rem - 2px) 0 0;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.38), transparent 55%),
+    linear-gradient(90deg, var(--brand-800), var(--brand-600) 55%, var(--accent-500));
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: left;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.35);
+}
+.y2k-window::after {
+  content: '\2013   \25A2   \2715' / '';
+  position: absolute;
+  top: 0;
+  right: 14px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  white-space: pre;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.35);
+}
+
+/* Shiny bubble highlight on round icons. */
+.y2k-orb {
+  background-image: radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.75) 0, rgb(255 255 255 / 0.15) 32%, transparent 48%);
+  box-shadow: inset 0 -3px 6px rgb(0 0 0 / 0.12);
+}
+
+/* Candy-striped progress fill. */
+.y2k-progress {
+  background-image:
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.35) 0 6px, transparent 6px 12px),
+    linear-gradient(90deg, var(--accent-500), var(--brand-500));
+}
+
+/* Holographic sticker, used for the XP counter. */
+.y2k-holo {
+  background-image: linear-gradient(100deg, #ffe0f5, #e2ecff 35%, #e3fff1 65%, #fff4d6);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.9),
+    0 0 0 2px #d4c8f0;
+}
+
+/* Y2K icon tiles: glossy candy bubbles with a white glyph (or a coloured glyph on chrome). */
+.y2k-icon {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 32%;
+  color: #fff;
+  border: 1px solid var(--tile-edge);
+  background: linear-gradient(160deg, var(--tile-light), var(--tile-dark));
+  box-shadow:
+    inset 0 -2px 3px rgb(0 0 0 / 0.18),
+    0 1px 2px rgb(30 20 80 / 0.25);
+  vertical-align: middle;
+}
+.y2k-icon::before {
+  content: '';
+  position: absolute;
+  inset: 6% 12% 48% 12%;
+  border-radius: 999px 999px 40% 40%;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.1));
+  pointer-events: none;
+}
+.y2k-icon svg {
+  position: relative;
+  filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.28));
+}
+.y2k-icon-brand {
+  --tile-light: var(--brand-300);
+  --tile-dark: var(--brand-700);
+  --tile-edge: var(--brand-800);
+}
+.y2k-icon-accent {
+  --tile-light: color-mix(in srgb, var(--accent-500) 55%, white);
+  --tile-dark: color-mix(in srgb, var(--accent-500) 70%, var(--accent-700));
+  --tile-edge: var(--accent-700);
+}
+.y2k-icon-silver {
+  --tile-light: #ffffff;
+  --tile-dark: #c3c9da;
+  --tile-edge: #9aa3bb;
+  color: var(--brand-700);
+}
+.y2k-icon-silver svg {
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.9));
+}
+
+/* ---------- Messenger-style chat for the questions ---------- */
+.chat-window {
+  overflow: hidden;
+  background: color-mix(in srgb, var(--brand-50) 70%, white);
+  border: 2px solid #fff;
+  box-shadow:
+    0 0 0 1px #b9c1da,
+    0 18px 40px -16px rgb(70 50 160 / 0.45);
+}
+@media (min-width: 640px) {
+  .chat-window {
+    border-radius: 14px;
+  }
+}
+.chat-titlebar {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.38), transparent 55%),
+    linear-gradient(90deg, var(--brand-800), var(--brand-600) 55%, var(--accent-500));
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.35);
+}
+.chat-winbtn {
+  display: inline-flex;
+  width: 20px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-size: 11px;
+  line-height: 1;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.45), rgb(255 255 255 / 0.12));
+  border: 1px solid rgb(255 255 255 / 0.6);
+}
+.chat-toolbar {
+  background: linear-gradient(180deg, #ffffff, color-mix(in srgb, var(--brand-100) 60%, white));
+  border-bottom: 1px solid var(--brand-200);
+}
+.chat-tool:hover,
+.chat-tool.is-pressed {
+  background: color-mix(in srgb, var(--brand-100) 70%, white);
+  box-shadow: inset 0 0 0 1px var(--brand-200);
+}
+.chat-log {
+  background: #fff;
+  margin: 6px 6px 0;
+  border: 1px solid #b9c1da;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.08);
+  scrollbar-color: var(--brand-300) var(--brand-50);
+}
+.chat-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.chat-name {
+  font-family: 'Lucida Console', Monaco, 'Courier New', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.chat-name-bot {
+  color: var(--brand-700);
+}
+.chat-name-me {
+  color: var(--accent-700);
+}
+.chat-bubble {
+  display: inline-block;
+  max-width: 100%;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-family: 'Lucida Console', Monaco, 'Courier New', monospace;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #1e1b3a;
+  overflow-wrap: anywhere;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset;
+}
+.chat-bubble-bot {
+  background: color-mix(in srgb, var(--brand-100) 75%, white);
+  border: 1px solid var(--brand-200);
+  border-top-left-radius: 3px;
+}
+.chat-bubble-me {
+  background: var(--accent-100);
+  border: 1px solid color-mix(in srgb, var(--accent-500) 45%, white);
+  border-top-left-radius: 3px;
+}
+/* The question is the screen's main heading, but reads as a normal chat message. */
+.chat-question {
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+/* Every message reads at one size and weight: no hierarchy inside the chat. */
+.chat-bubble strong {
+  font-weight: inherit;
+}
+.chat-replies {
+  margin: 0 0 12px 36px;
+}
+.chat-hint {
+  margin-bottom: 6px;
+  text-align: right;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-700);
+}
+.chat-reply {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 14px 14px 4px 14px;
+  border: 1.5px dashed color-mix(in srgb, var(--accent-500) 70%, var(--accent-700));
+  background: #fff;
+  color: #1e1b3a;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  transition:
+    background-color 0.15s,
+    transform 0.15s;
+}
+.grid > .chat-reply {
+  width: auto;
+  justify-content: center;
+  flex-direction: column;
+  padding: 10px;
+  border-radius: 14px;
+  text-align: center;
+}
+.grid > .chat-reply > span {
+  text-align: center;
+}
+.chat-reply:hover {
+  background: var(--accent-100);
+  transform: translateY(-1px);
+}
+.chat-reply.is-selected {
+  border-style: solid;
+  border-color: var(--accent-700);
+  background: var(--accent-100);
+  color: var(--accent-700);
+}
+.chat-meter {
+  display: inline-flex;
+  gap: 2px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.chat-meter i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #d5d9e6;
+}
+.chat-meter i.on {
+  background: var(--brand-600);
+  box-shadow: 0 0 0 1.5px var(--brand-200);
+}
+.chat-card {
+  padding: 12px;
+  border-radius: 14px;
+  border: 1.5px dashed color-mix(in srgb, var(--accent-500) 70%, var(--accent-700));
+  background: color-mix(in srgb, var(--accent-100) 35%, white);
+}
+.chat-typing {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px 2px;
+}
+.chat-typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--brand-500);
+  animation: typing-dot 1s infinite ease-in-out;
+}
+.chat-typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.chat-typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes typing-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+.chat-compose {
+  background: transparent;
+}
+.chat-input {
+  border-radius: 6px;
+  border: 1px solid #b9c1da;
+  background: #fff;
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.08);
+  font-family: 'Lucida Console', Monaco, 'Courier New', monospace;
+  font-size: 13.5px;
+}
+.chat-input:focus {
+  outline: none;
+  border-color: var(--brand-500);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-500) 30%, transparent);
+}
+.chat-send {
+  color: #fff;
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 0.3) 0%, rgb(255 255 255 / 0.03) 46%, transparent 50%),
+    linear-gradient(180deg, var(--brand-600), var(--brand-800));
+  border: 1px solid var(--brand-800);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.3);
+  min-height: 44px;
+}
+.chat-send:disabled {
+  background: #e2e5ee;
+  border-color: #c8cede;
+  color: #6b7186;
+  text-shadow: none;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.chat-skip {
+  color: var(--brand-800);
+  background-image: linear-gradient(180deg, #ffffff 0%, #eef0f7 48%, #dde2ee 52%, #f3f5fa 100%);
+  border: 1px solid #b8c0d6;
+}
+.chat-bubble-note {
+  background: #fff;
+  border-style: dashed;
+  border-color: #b9c1da;
+  color: #4a4f66;
+}
+.chat-avatar-pick {
+  display: inline-flex;
+  width: 46px;
+  height: 46px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 2px dashed transparent;
+  transition: transform 0.15s;
+}
+.chat-avatar-pick:hover {
+  transform: translateY(-2px);
+}
+.chat-avatar-pick.is-selected {
+  border: 2px solid var(--accent-700);
+  background: var(--accent-100);
+}
+.chat-status {
+  border-top: 1px solid var(--brand-200);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--brand-50) 60%, white), color-mix(in srgb, var(--brand-100) 50%, white));
+}
+
+@media (forced-colors: active) {
+  .y2k-icon {
+    background: none;
+    color: CanvasText;
+  }
+  h1 {
+    background: none;
+    color: CanvasText;
+  }
 }
 
 :focus-visible {
   outline: 3px solid var(--brand-500);
   outline-offset: 2px;
+}
+/* Headings get focus only so screen readers start there on a new screen; they are not controls. */
+[tabindex='-1']:focus-visible {
+  outline: none;
 }
 
 .sr-only-focusable:not(:focus) {
@@ -109,6 +580,74 @@ body {
   }
   100% {
     box-shadow: 0 0 0 14px transparent;
+  }
+}
+
+/* The "new message" alert that opens the app. */
+.ping-window {
+  display: block;
+  overflow: hidden;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--brand-50) 70%, white);
+  border: 2px solid #fff;
+  box-shadow:
+    0 0 0 1px #b9c1da,
+    0 24px 50px -18px rgb(70 50 160 / 0.55);
+  animation:
+    ping-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    ping-nudge 3.2s ease-in-out 1.6s infinite;
+}
+.ping-window:hover {
+  box-shadow:
+    0 0 0 1px var(--brand-500),
+    0 28px 56px -18px rgb(70 50 160 / 0.6);
+}
+.ping-window:focus-visible {
+  outline: 3px solid var(--brand-500);
+  outline-offset: 3px;
+}
+.ping-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: inline-flex;
+  min-width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: linear-gradient(180deg, var(--accent-500), var(--accent-700));
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  animation: pulse-ring 1.6s ease-out infinite;
+}
+@keyframes ping-in {
+  0% {
+    transform: translateY(40px) scale(0.85);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+/* A little shake every few seconds, like a buddy nudging you. */
+@keyframes ping-nudge {
+  0%,
+  86%,
+  100% {
+    transform: rotate(0);
+  }
+  89% {
+    transform: rotate(-2deg);
+  }
+  92% {
+    transform: rotate(2deg);
+  }
+  95% {
+    transform: rotate(-1deg);
   }
 }
 
@@ -271,6 +810,9 @@ body {
   .no-print {
     display: none !important;
   }
+  body::before {
+    display: none !important;
+  }
   .profile-shell {
     padding: 0 !important;
     margin: 0 !important;
@@ -289,5 +831,50 @@ body {
   .profile-doc a {
     color: inherit;
     text-decoration: none;
+  }
+}
+
+/* ---------- Phone, tablet and desktop ---------- */
+
+/* Phones zoom into any text box under 16px when it is tapped, so touch screens get 16px. */
+@media (pointer: coarse) {
+  .chat-input,
+  input:not([type='radio']):not([type='checkbox']):not([type='range']),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* On wide windows, keep chat messages to a comfortable line length. */
+@media (min-width: 1024px) {
+  .chat-line > .min-w-0 {
+    max-width: 40rem;
+  }
+}
+
+/* A Y2K cursor, only where there is a mouse or trackpad. */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    cursor: url('./assets/cursors/arrow.svg') 4 3, auto;
+  }
+  a[href],
+  button:not(:disabled),
+  [role='button'],
+  [role='radio'],
+  [role='tab'],
+  summary,
+  label,
+  select,
+  input[type='radio'],
+  input[type='checkbox'] {
+    cursor: url('./assets/cursors/pointer.svg') 4 3, pointer;
+  }
+  input:not([type='radio']):not([type='checkbox']):not([type='range']),
+  textarea {
+    cursor: text;
+  }
+  button:disabled {
+    cursor: not-allowed;
   }
 }

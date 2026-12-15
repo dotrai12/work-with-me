@@ -1,4 +1,5 @@
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string'
+import { ALLOWED_AVATAR_ICONS, LEGACY_EMOJI_AVATARS } from '../config/avatars'
 import { LEVELS } from '../config/levels'
 import { QUESTION_BY_ID } from '../config/questions'
 import type { AppState, Answers, LevelId, ThemeId } from '../config/types'
@@ -36,6 +37,15 @@ export function emptyState(): AppState {
 const THEMES: ThemeId[] = ['lagoon', 'sunset', 'grape']
 const LEVEL_IDS = LEVELS.map((l) => l.id)
 
+/** Initials, or one of the known avatar icons. Older emoji avatars become the nearest icon. */
+function sanitizeAvatar(raw: { kind?: unknown; value?: unknown } | undefined, fallback: AppState['about']['avatar']): AppState['about']['avatar'] {
+  if (!raw) return fallback
+  const value = String(raw.value ?? '')
+  if (raw.kind === 'initials') return { kind: 'initials', value: value.slice(0, 8) }
+  const icon = raw.kind === 'emoji' ? LEGACY_EMOJI_AVATARS[value] : raw.kind === 'icon' ? value : undefined
+  return icon && ALLOWED_AVATAR_ICONS.has(icon) ? { kind: 'icon', value: icon } : fallback
+}
+
 /** Accept only known shapes, so a hand-edited link or old storage can't break the app. */
 export function sanitize(input: unknown): AppState | null {
   if (!input || typeof input !== 'object') return null
@@ -48,8 +58,7 @@ export function sanitize(input: unknown): AppState | null {
   if (!about.timezone) about.timezone = base.about.timezone
   if (!Array.isArray(about.workHours) || about.workHours.length !== 2 || about.workHours.some((n) => typeof n !== 'number'))
     about.workHours = base.about.workHours
-  if (!about.avatar || (about.avatar.kind !== 'initials' && about.avatar.kind !== 'emoji')) about.avatar = base.about.avatar
-  about.avatar = { kind: about.avatar.kind, value: String(about.avatar.value ?? '').slice(0, 8) }
+  about.avatar = sanitizeAvatar(about.avatar as { kind?: unknown; value?: unknown } | undefined, base.about.avatar)
 
   const answers: Answers = {}
   for (const [id, a] of Object.entries(raw.answers ?? {})) {
