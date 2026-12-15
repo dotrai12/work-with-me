@@ -4,7 +4,7 @@ import { LEVEL_BY_ID } from './config/levels'
 import { questionsForLevel } from './config/questions'
 import { fitForPrint } from './lib/exporting'
 import { decodeShare, emptyState, loadState, saveState } from './lib/state'
-import { ProfileScreen, ReviewWindow, SharedScreen } from './screens/ProfileScreens'
+import { ReviewWindow, SharedScreen } from './screens/ProfileScreens'
 import { ResearchWindow } from './screens/ResearchScreen'
 import { BOT } from './components/chat'
 import { MessagePing } from './screens/MessagePing'
@@ -14,7 +14,6 @@ type Screen =
   | { name: 'start' }
   /** The chat with Pip. `edit` opens it at one level, from the review pop-up. */
   | { name: 'chat'; edit?: CardId }
-  | { name: 'profile' }
   | { name: 'shared' }
 
 function readHash(): { shared: AppState | null; research: boolean } {
@@ -111,16 +110,6 @@ export default function App() {
       case 'chat':
         return chat(screen.edit)
 
-      case 'profile':
-        return (
-          <ProfileScreen
-            state={state}
-            onTheme={(theme) => setState((s) => ({ ...s, theme }))}
-            onReview={openReview}
-            onChat={() => setScreen({ name: 'chat' })}
-          />
-        )
-
       case 'shared':
         if (!shared) {
           clearHash()
@@ -165,7 +154,7 @@ export default function App() {
           return true
         }}
         onFinish={openReview}
-        onOpenGuide={() => setScreen({ name: 'profile' })}
+        onOpenGuide={openReview}
         onReview={openReview}
         onResearch={() => setResearch(true)}
         onEditDone={openReview}
@@ -194,10 +183,7 @@ export default function App() {
             setReview(false)
             setScreen({ name: 'chat', edit: id })
           }}
-          onDone={() => {
-            setReview(false)
-            setScreen({ name: 'profile' })
-          }}
+          onTheme={(theme) => setState((s) => ({ ...s, theme }))}
           onClose={() => setReview(false)}
         />
       )}

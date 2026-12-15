@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Copy, Download, FileText, Image, Link2, MessageCircle, Palette, Pencil, Trophy } from 'lucide-react'
+import { ArrowRight, Copy, Download, FileText, Image, Link2, MessageCircle, Palette, Pencil } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { ETHICS_NOTE } from '../config/levels'
 import type { AppState, CardId, ThemeId } from '../config/types'
@@ -10,7 +10,6 @@ import { copyText, downloadPng, printProfile, slug } from '../lib/exporting'
 import { toMarkdown, toPlainText } from '../lib/exportText'
 import { buildProfile } from '../lib/profile'
 import { shareUrl } from '../lib/state'
-import { computeXp } from '../lib/xp'
 
 export const appUrl = () => `${window.location.origin}${window.location.pathname}`
 
@@ -41,8 +40,8 @@ export function ThemePicker({ value, onChange }: { value: ThemeId; onChange: (t:
 }
 
 /**
- * "Review your profile" as a pop-up window over the chat. Cards can be hidden, edited or re-taken, and the
- * profile can be downloaded from here. Downloads use a copy of the profile without hidden cards or buttons,
+ * "Review your profile" as a pop-up window over the chat: the one place the guide shows. Cards can be hidden,
+ * edited or re-taken, and the guide can be shared, downloaded or re-coloured from here. Downloads use a copy of the profile without hidden cards or buttons,
  * kept off screen, so they match what others will see.
  */
 export function ReviewWindow({
@@ -50,14 +49,14 @@ export function ReviewWindow({
   onToggleHidden,
   onEdit,
   onRetake,
-  onDone,
+  onTheme,
   onClose,
 }: {
   state: AppState
   onToggleHidden: (id: CardId) => void
   onEdit: (id: CardId) => void
   onRetake: (id: CardId) => void
-  onDone: () => void
+  onTheme: (t: ThemeId) => void
   onClose: () => void
 }) {
   const [max, setMax] = useState(false)
@@ -107,8 +106,17 @@ export function ReviewWindow({
               Hide, edit or re-take any card. Hidden cards are left off your profile, your downloads and share links.{' '}
               <strong>Stress and support</strong> stays hidden unless you switch it on.
             </p>
-            <div className="mt-3">
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Button onClick={async () => show(await shareGuide(state))}>
+                <Link2 size={18} aria-hidden="true" /> Share link
+              </Button>
               <ExportBar state={state} docRef={exportRef} toast={show} />
+            </div>
+            <p className="mt-2 text-xs text-slate-600">
+              A share link holds your visible answers inside the link itself, so nothing is stored on a server. Anyone with the link can see those cards.
+            </p>
+            <div className="mt-3">
+              <ThemePicker value={state.theme} onChange={onTheme} />
             </div>
           </div>
           <ProfileDocument model={model} controls={controls} appUrl={appUrl()} />
@@ -117,7 +125,7 @@ export function ReviewWindow({
           <Button variant="ghost" onClick={onClose} className="px-3 whitespace-nowrap">
             <MessageCircle size={18} aria-hidden="true" /> Back to chat
           </Button>
-          <Button onClick={onDone} className="px-4 whitespace-nowrap shadow-md sm:px-6">
+          <Button onClick={onClose} className="px-4 whitespace-nowrap shadow-md sm:px-6">
             Looks good, finish <ArrowRight size={18} aria-hidden="true" />
           </Button>
         </div>
@@ -178,68 +186,19 @@ function ExportBar({ state, docRef, toast }: { state: AppState; docRef: RefObjec
   )
 }
 
-export function ProfileScreen({
-  state,
-  onTheme,
-  onReview,
-  onChat,
-}: {
-  state: AppState
-  onTheme: (t: ThemeId) => void
-  onReview: () => void
-  onChat: () => void
-}) {
-  const docRef = useRef<HTMLDivElement>(null)
-  const { show, node } = useToast()
-  const model = useMemo(() => buildProfile(state), [state])
-  const { badges } = computeXp(state.answers, state.completedLevels)
-
-  const share = async () => {
-    const url = shareUrl(state)
-    const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> }
-    if (nav.share && window.matchMedia('(pointer: coarse)').matches) {
-      try {
-        await nav.share({ title: `How to work with ${state.about.name || 'me'}`, url })
-        return
-      } catch {
-        // fall back to copying
-      }
+/** Shares the guide's link (the share sheet on phones, otherwise the clipboard). Returns a message for a toast, or '' if shared. */
+async function shareGuide(state: AppState): Promise<string> {
+  const url = shareUrl(state)
+  const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> }
+  if (nav.share && window.matchMedia('(pointer: coarse)').matches) {
+    try {
+      await nav.share({ title: `How to work with ${state.about.name || 'me'}`, url })
+      return ''
+    } catch {
+      // fall back to copying
     }
-    show((await copyText(url)) ? 'Share link copied' : "Couldn't copy the link")
   }
-
-  return (
-    <div className="profile-shell mx-auto max-w-4xl px-3 py-6 sm:px-6">
-      <div className="no-print mb-5 space-y-4 px-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Button variant="ghost" className="-ml-3 px-3" onClick={onReview}>
-            <ArrowLeft size={18} aria-hidden="true" /> Review
-          </Button>
-          <Button variant="ghost" onClick={onChat}>
-            <MessageCircle size={18} aria-hidden="true" /> Chat with Pip
-          </Button>
-        </div>
-        <div className="flex items-center gap-3 rounded-2xl bg-accent-100 p-4">
-          <Trophy className="shrink-0 text-accent-700" size={28} aria-hidden="true" />
-          <ScreenHeading className="text-lg font-bold text-slate-900">
-            You earned {badges} badge{badges === 1 ? '' : 's'}. Your guide is ready!
-          </ScreenHeading>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={share}>
-            <Link2 size={18} aria-hidden="true" /> Share link
-          </Button>
-          <ExportBar state={state} docRef={docRef} toast={show} />
-        </div>
-        <p className="text-xs text-slate-600">
-          A share link holds your visible answers inside the link itself, so nothing is stored on a server. Anyone with the link can see those cards.
-        </p>
-        <ThemePicker value={state.theme} onChange={onTheme} />
-      </div>
-      <ProfileDocument ref={docRef} model={model} appUrl={appUrl()} />
-      {node}
-    </div>
-  )
+  return (await copyText(url)) ? 'Share link copied' : "Couldn't copy the link"
 }
 
 export function SharedScreen({ state, onEditCopy, onMakeOwn }: { state: AppState; onEditCopy: () => void; onMakeOwn: () => void }) {
