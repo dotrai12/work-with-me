@@ -1474,6 +1474,30 @@ button.chat-winbtn:focus-visible {
     color: inherit;
     text-decoration: none;
   }
+  /* Chrome saves soft shadows and filters into the PDF as small see-through images, which Preview
+     and other viewers draw as grey boxes around titles, number badges and slider marbles.
+     The printed copy keeps only crisp outlines. */
+  .profile-doc,
+  .profile-doc * {
+    text-shadow: none !important;
+    filter: none !important;
+  }
+  .profile-doc .rpt-window {
+    box-shadow: 0 0 0 1px #b9c1da !important;
+  }
+  .profile-doc .rpt-num,
+  .profile-doc .rpt-track,
+  .profile-doc .y2k-icon {
+    box-shadow: none !important;
+  }
+  .profile-doc .rpt-thumb {
+    box-shadow: 0 0 0 1px var(--brand-900) !important;
+  }
+  .profile-doc .rpt-avatar {
+    box-shadow:
+      0 0 0 3px #fff,
+      0 0 0 5px var(--accent-500) !important;
+  }
   /* Printing from the review pop-up prints only its downloadable copy. */
   body:has(.review-backdrop) #root > :not(.review-backdrop) {
     display: none !important;
