@@ -1,19 +1,34 @@
 import { toPng } from 'html-to-image'
 
-/** Printable area shared by A4 and US Letter with 10mm margins, in CSS px. */
+/** Width of the printed report, in CSS px: it still fits A4 and US Letter if printed on paper. */
 const PRINT_WIDTH = 718
-const PRINT_HEIGHT = 940
+const PAGE_STYLE_ID = 'print-page-size'
 
-/** Scale the profile so it always fits on one printed page. */
+/**
+ * Make the printed page exactly the size of the report, with no margins, so the PDF has no white
+ * edges. With no margins, the browser also leaves out its date, title and URL header and footer.
+ */
 export function fitForPrint(node: HTMLElement) {
+  // Measure at the printed width, without the on-screen border, so the page height matches.
   node.classList.add('compact', 'print-measure')
-  const height = node.scrollHeight
+  const height = Math.ceil(node.getBoundingClientRect().height)
   node.classList.remove('print-measure')
-  // Keep the compact layout until printing is over.
-  window.addEventListener('afterprint', () => node.classList.remove('compact'), { once: true })
-  const zoom = Math.min(1, PRINT_HEIGHT / height)
-  node.style.setProperty('--print-zoom', String(Math.floor(zoom * 1000) / 1000))
-  return zoom
+  let style = document.getElementById(PAGE_STYLE_ID)
+  if (!style) {
+    style = document.createElement('style')
+    style.id = PAGE_STYLE_ID
+    document.head.appendChild(style)
+  }
+  style.textContent = `@page { size: ${PRINT_WIDTH}px ${height}px; margin: 0; }`
+  // Keep the compact layout and page size until printing is over.
+  window.addEventListener(
+    'afterprint',
+    () => {
+      node.classList.remove('compact')
+      document.getElementById(PAGE_STYLE_ID)?.remove()
+    },
+    { once: true },
+  )
 }
 
 export function printProfile(node: HTMLElement, title: string) {

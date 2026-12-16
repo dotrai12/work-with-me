@@ -1437,6 +1437,7 @@ button.chat-winbtn:focus-visible {
 .print-measure {
   width: 718px !important;
   max-width: none !important;
+  border: none !important;
 }
 
 @page {
@@ -1465,8 +1466,10 @@ button.chat-winbtn:focus-visible {
     max-width: none !important;
     box-shadow: none !important;
     border: none !important;
+    border-radius: 0 !important;
     margin: 0 !important;
-    zoom: var(--print-zoom, 1);
+    /* Fill the page, which is sized to the report when printing starts, so no white strip is left. */
+    min-height: 100vh;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
